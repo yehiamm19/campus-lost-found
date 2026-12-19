@@ -1,0 +1,10 @@
+﻿Testing http://100.58.168.157
+PASS  health check ({"status":"ok","database":"connected"})
+PASS  anonymous report rejected -> HTTP 401
+PASS  register user -> HTTP 201 (role user)
+PASS  create item -> HTTP 201, id=1
+PASS  retrieve item 1 -> HTTP 200 (phone present)
+PASS  item 1 appears in search results
+PASS  invalid item rejected -> HTTP 400
+
+All checks passed.

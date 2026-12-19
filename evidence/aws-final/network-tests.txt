@@ -1,0 +1,36 @@
+﻿Network boundary tests on the deployed EC2 instance (2026-12-18/19)
+Public IP: 100.58.168.157  | Region: us-east-1  | Security group: cse363-app-sg (TCP 80 from 0.0.0.0/0, TCP 22 SSH, no 5432)
+
+== ALLOWED 1: browser/curl -> public website port 80 ==
+Command (Windows): curl.exe -s -o NUL -w 'HTTP %{http_code}' http://100.58.168.157/api/health
+Expected: HTTP 200 with database connected
+Actual: HTTP 200  body: {"status":"ok","database":"connected"}
+Actual: GET / -> HTTP 200 (Campus Lost & Found web app HTML)
+
+== ALLOWED 2: application container -> PostgreSQL over the private Compose network ==
+Command (on EC2): docker compose exec -T app node -e "require('net').connect(5432,'db')..."
+Actual: 
+
+== BLOCKED 1: internet -> PostgreSQL port 5432 (not published, no SG rule) ==
+Command (Windows PowerShell): Test-NetConnection 100.58.168.157 -Port 5432 -WarningAction SilentlyContinue
+Expected: TcpTestSucceeded = False
+Actual: TcpTestSucceeded = False
+
+== BLOCKED 2: internet -> application container port 3000 (only 80 is published/opened) ==
+Command (Windows PowerShell): Test-NetConnection 100.58.168.157 -Port 3000 -WarningAction SilentlyContinue
+Expected: TcpTestSucceeded = False
+Actual: TcpTestSucceeded = False
+
+== BLOCKED 3: internet -> port 8080 (not published/opened) ==
+Actual: TcpTestSucceeded = False
+
+== Docker port mapping proof (on EC2) ==
+
+
+== EC2 docker proof (re-run) ==
+campus-lost-found-app-1 | Up (healthy) | 0.0.0.0:80->3000/tcp, [::]:80->3000/tcp
+campus-lost-found-db-1 | Up (healthy) | 5432/tcp
+docker compose port db 5432 -> :0 (no published host port)
+db:5432 reachable from app container (node net.connect test)
+container user: node (non-root)
+image: campus-lost-found-app:1.0.0 314MB (multi-stage, sharp included)

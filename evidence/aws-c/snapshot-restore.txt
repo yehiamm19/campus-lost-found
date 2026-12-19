@@ -1,0 +1,8 @@
+Live database:     2 rows, md5 501b36d223d007dde085ac03e60f517c
+Snapshot snap-0db496e44d056c522 started from vol-0c533f5376c6aca4d
+Snapshot completed in 47 s
+Restored to new volume vol-073caf988e6be252d
+Restored database: 2 rows, md5 501b36d223d007dde085ac03e60f517c
+Restore (new volume -> database answering) took 22 s
+RESTORE TEST: PASS
+Removed temporary volume vol-073caf988e6be252d

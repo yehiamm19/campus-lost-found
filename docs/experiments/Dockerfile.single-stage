@@ -1,0 +1,11 @@
+# EXPERIMENT ONLY - not used for deployment.
+# A typical "first attempt" image: one stage, full Debian-based Node image, runs as root,
+# source copied before dependencies. Compared with the real multi-stage ../../Dockerfile.
+FROM node:22
+WORKDIR /app
+COPY . .
+RUN cd frontend && npm ci && npm run build
+RUN cd backend && npm ci
+ENV STATIC_DIR=/app/frontend/dist
+WORKDIR /app/backend
+CMD ["node", "src/server.js"]

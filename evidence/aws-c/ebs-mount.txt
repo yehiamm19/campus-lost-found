@@ -1,0 +1,19 @@
+Blank volume: creating an xfs filesystem on /dev/nvme1n1
+Filesystem     Type  Size  Used Avail Use% Mounted on
+/dev/nvme1n1   xfs    10G  104M  9.9G   2% /data
+UUID=d8e8c874-4ba3-49ba-9247-d53ac7702bcb /data xfs defaults,nofail 0 2
+ Network campus-lost-found_backend Removed 
+copied
+ Container campus-lost-found-db-1 Healthy 
+ Container campus-lost-found-app-1 Starting 
+ Container campus-lost-found-app-1 Started 
+campus-lost-found-app-1 Up 18 seconds (healthy) 0.0.0.0:80->3000/tcp, [::]:80->3000/tcp
+campus-lost-found-db-1 Up 29 seconds (healthy) 5432/tcp
+bind /data/postgres -> /var/lib/postgresql/data
+NAME          SIZE FSTYPE MOUNTPOINT
+nvme0n1         8G        
+├─nvme0n1p1     8G xfs    /
+├─nvme0n1p127   1M        
+└─nvme0n1p128  10M vfat   /boot/efi
+nvme1n1        10G xfs    /data
+{"total":2,"lost":2,"found":0,

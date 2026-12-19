@@ -1,0 +1,13 @@
+# AWS public price files (no credentials), us-east-1, on-demand, read 2026-12-16T12:37:42Z
+# https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/<service>/current/us-east-1/index.csv
+$0.005 per In-use public IPv4 address per hour | Hrs | 0.0050000000 USD
+$0.004 per 10,000 GET and all other requests | Requests | 0.0000004000 USD
+$0.005 per 1,000 PUT, COPY, POST, or LIST requests | Requests | 0.0000050000 USD
+$0.021 per GB - storage used / month over 500 TB | GB-Mo | 0.0210000000 USD
+$0.022 per GB - next 450 TB / month of storage used | GB-Mo | 0.0220000000 USD
+$0.023 per GB - first 50 TB / month of storage used | GB-Mo | 0.0230000000 USD
+$0.0104 per On Demand Linux t3.micro Instance Hour | Hrs | 0.0104000000 USD
+$0.0208 per On Demand Linux t3.small Instance Hour | Hrs | 0.0208000000 USD
+$0.045 per NAT Gateway Hour | Hrs | 0.0450000000 USD
+$0.05 per GB-Month of snapshot data stored - US East (Northern Virginia) | GB-Mo | 0.0500000000 USD
+$0.08 per GB-month of General Purpose (gp3) provisioned storage - US East (N. Virginia) | GB-Mo | 0.0800000000 USD

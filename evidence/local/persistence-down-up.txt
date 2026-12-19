@@ -1,0 +1,28 @@
+﻿===== 2026-12-18 local persistence: container recreation (accounts + data + photos) =====
+BEFORE: 6 seeded reports; item 1 photos=2; photo HTTP=200; accounts=3 (admin + yehia + sara)
+ Container campus-lost-found-app-1 Stopping 
+ Container campus-lost-found-app-1 Stopped 
+ Container campus-lost-found-app-1 Removing 
+ Container campus-lost-found-app-1 Removed 
+ Container campus-lost-found-db-1 Stopping 
+ Container campus-lost-found-db-1 Stopped 
+ Container campus-lost-found-db-1 Removing 
+ Container campus-lost-found-db-1 Removed 
+ Network campus-lost-found_backend Removing 
+ Network campus-lost-found_backend Removed 
+ Network campus-lost-found_backend Creating 
+ Network campus-lost-found_backend Created 
+ Container campus-lost-found-db-1 Creating 
+ Container campus-lost-found-db-1 Created 
+ Container campus-lost-found-app-1 Creating 
+ Container campus-lost-found-app-1 Created 
+ Container campus-lost-found-db-1 Starting 
+ Container campus-lost-found-db-1 Started 
+ Container campus-lost-found-db-1 Waiting 
+ Container campus-lost-found-db-1 Healthy 
+ Container campus-lost-found-app-1 Starting 
+ Container campus-lost-found-app-1 Started 
+NAME                      IMAGE                         COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+campus-lost-found-app-1   campus-lost-found-app:1.0.0   "docker-entrypoint.sظخ"   app       28 seconds ago   Up 22 seconds (healthy)   0.0.0.0:8080->3000/tcp, [::]:8080->3000/tcp
+campus-lost-found-db-1    postgres:17-alpine            "docker-entrypoint.sظخ"   db        29 seconds ago   Up 28 seconds (healthy)   5432/tcp
+AFTER: 6 reports; item 1 photos=2; photo HTTP=200; student login HTTP=200 (account + session table still work)

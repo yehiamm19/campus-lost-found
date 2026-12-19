@@ -1,0 +1,34 @@
+# Caddyfile for the optional HTTPS extension + bonus MCP server.
+# {$SITE_ADDRESS} comes from the SITE_ADDRESS environment variable in .env.
+# Port 80 stays on the app container (core HTTP deployment), so Caddy listens on 443
+# only and obtains/renews its Let's Encrypt certificate over TLS-ALPN-01 on 443
+# (HTTP-01 on port 80 is not needed). HTTPS redirects are disabled because HTTP stays
+# directly on the app.
+{
+	auto_https disable_redirects
+}
+
+{$SITE_ADDRESS} {
+	encode zstd gzip
+	tls {
+		issuer acme {
+			disable_http_challenge
+		}
+	}
+
+	# Internal MCP-to-app service API must never be publicly reachable.
+	handle /api/internal/* {
+		respond 403
+	}
+
+	# Remote MCP server (Streamable HTTP, single /mcp endpoint, bearer token required).
+	@mcp path /mcp /mcp/*
+	handle @mcp {
+		reverse_proxy mcp:3001
+	}
+
+	# Core web app + REST API.
+	handle {
+		reverse_proxy app:3000
+	}
+}

@@ -1,0 +1,26 @@
+﻿Initial health check: HTTP 200
+
+== Failure drill 1: kill the app process inside the container (host kill -9) ==
+app container main PID before: 14121 (container user: node, restart policy: unless-stopped)
+API answered HTTP 200 again automatically after 1 s
+app container restart count: 3
+NAMES                     STATUS
+campus-lost-found-app-1   Up Less than a second (health: starting)
+campus-lost-found-db-1    Up 19 seconds (healthy)
+
+== Failure drill 2: stop the database container, diagnose, recover ==
+ Container campus-lost-found-db-1 Stopping 
+ Container campus-lost-found-db-1 Stopped 
+diagnosis: docker compose ps -a
+NAME                      STATUS
+campus-lost-found-app-1   Up 4 seconds (health: starting)
+campus-lost-found-db-1    Exited (0) 3 seconds ago
+health while db stopped: HTTP 503
+health body: {"status":"error","database":"unreachable","message":"Connection terminated due to connection timeout"}
+ Container campus-lost-found-db-1 Starting 
+ Container campus-lost-found-db-1 Started 
+after docker compose start db: health HTTP 200, recovery time 1 s
+items after recovery: {"total":2,"lost":2,"found":0,"returned":0
+NAME                      STATUS                             PORTS
+campus-lost-found-app-1   Up 10 seconds (health: starting)   0.0.0.0:80->3000/tcp, [::]:80->3000/tcp
+campus-lost-found-db-1    Up 1 second (health: starting)     5432/tcp

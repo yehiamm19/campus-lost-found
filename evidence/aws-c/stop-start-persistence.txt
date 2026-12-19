@@ -1,0 +1,10 @@
+# After EC2 stop (2026-12-15) and start (2026-12-16); data still on the root-disk Docker volume
+2026-12-16 12:18:46
+campus-lost-found-app-1 Up 3 minutes (healthy)
+campus-lost-found-db-1 Up 3 minutes (healthy)
+ id |        title        |          created_at           
+----+---------------------+-------------------------------
+  1 | Smoke test umbrella | 2026-12-15 12:07:15.138586+00
+  2 | Blue water bottle   | 2026-12-15 12:09:29.673935+00
+(2 rows)
+

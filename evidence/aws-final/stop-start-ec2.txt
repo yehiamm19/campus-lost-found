@@ -1,0 +1,119 @@
+Stop/start persistence + one-command demo-start test (live, 2026-12-19)
+=====================================================================
+
+Before stop (via SSH):
+  items count: 2
+  DB rows md5: 6e53574c4d1e9054a10b677941a363e7
+  API GET http://100.58.168.157/api/items -> 2 items
+
+Command: aws ec2 stop-instances --instance-ids i-084f5ccf862305fc3
+Then:     bash scripts/demo-start.sh
+
+--- scripts/demo-start.sh output ---
+Instance: cse363-server (i-084f5ccf862305fc3)
+Current state: stopped
+Starting the instance (Docker, containers and /mnt/data mount start automatically)...
+Waiting for EC2 status checks (system + instance)...
+Instance details: public 32.197.40.220 | private 10.0.1.208 | AZ us-east-1a
+Waiting up to 240s for http://32.197.40.220/api/health ...
+
+================================================================
+READY  http://32.197.40.220
+Health: {"status":"ok","database":"connected"}
+================================================================
+Use this NEW URL in the browser and in your demo notes.
+SSH: ssh -i <path-to-cse363-key.pem> ubuntu@32.197.40.220
+If your own internet IP changed, update port 22 first: bash scripts/restrict-ssh.sh
+
+--- Post-start verification on the NEW public IP (32.197.40.220) ---
+== docker compose ps ==
+NAME                      IMAGE                         COMMAND                  SERVICE   CREATED          STATUS                   PORTS
+campus-lost-found-app-1   campus-lost-found-app:1.0.0   "docker-entrypoint.s…"   app       8 minutes ago    Up 2 minutes (healthy)   0.0.0.0:80->3000/tcp, [::]:80->3000/tcp
+campus-lost-found-db-1    postgres:17-alpine            "docker-entrypoint.s…"   db        30 minutes ago   Up 2 minutes (healthy)   5432/tcp
+== df /mnt/data ==
+Filesystem     Type  Size  Used Avail Use% Mounted on
+/dev/nvme1n1   ext4  4.9G   47M  4.6G   2% /mnt/data
+== db rows ==
+2
+6e53574c4d1e9054a10b677941a363e7
+== uptime ==
+up 2 minutes
+== health ==
+{"status":"ok","database":"connected"}
+  150 /home/ubuntu/aws-check-new.txt
+   90 /home/ubuntu/aws-network-check-new.txt
+  240 total
+
+Result:
+  - Instance started automatically by demo-start.sh; new public IP detected: 32.197.40.220
+  - App answered HTTP 200 {"status":"ok","database":"connected"} without manual steps
+  - Both containers Up (healthy); EBS /dev/nvme1n1 ext4 mounted at /mnt/data
+  - 2 items, same DB rows md5 6e53574c4d1e9054a10b677941a363e7 before and after stop/start (data persisted)
+  - aws-check.sh + aws-network-check.sh regenerated on the new instance IP (150 + 90 lines)
+
+Note: Learner Lab assigns a NEW public IP after every EC2 stop/start. The old
+IP 100.58.168.157 is no longer the instance address; always run
+`bash scripts/demo-start.sh` before the demo to start the instance if needed and
+print the current URL.
+
+
+Second stop/start test after HTTPS enablement (2026-12-19)
+-----------------------------------------------------------
+Command: aws ec2 stop-instances --instance-ids i-084f5ccf862305fc3
+Then:     bash scripts/demo-start.sh
+
+--- scripts/demo-start.sh output ---
+Instance: cse363-server (i-084f5ccf862305fc3)
+Current state: stopped
+Starting the instance (Docker, containers and /mnt/data mount start automatically)...
+Waiting for EC2 status checks (system + instance)...
+Instance details: public 44.222.174.2 | private 10.0.1.208 | AZ us-east-1a
+HTTPS: HTTPS_SITE_UPDATED 32-197-40-220.sslip.io -> 44-222-174-2.sslip.io
+Waiting up to 240s for http://44.222.174.2/api/health ...
+Checking optional HTTPS at https://44-222-174-2.sslip.io/api/health (Let's Encrypt via Caddy; up to 75s)...
+
+================================================================
+READY  https://44-222-174-2.sslip.io
+Also   http://44.222.174.2  (HTTP stays available on port 80)
+Health: {"status":"ok","database":"connected"}
+================================================================
+Use this NEW URL in the browser and in your demo notes.
+SSH: ssh -i /c/Users/yehia moh/.ssh/cse363-key.pem ubuntu@44.222.174.2
+If your own internet IP changed, update port 22 first: bash scripts/restrict-ssh.sh
+
+--- Verification on new public IP 44.222.174.2 ---
+== compose https ps ==
+NAME                        IMAGE                         COMMAND                  SERVICE   CREATED          STATUS                   PORTS
+campus-lost-found-app-1     campus-lost-found-app:1.0.0   "docker-entrypoint.s…"   app       6 minutes ago    Up 3 minutes (healthy)   0.0.0.0:80->3000/tcp, [::]:80->3000/tcp
+campus-lost-found-caddy-1   caddy:2-alpine                "caddy run --config …"   caddy     27 seconds ago   Up 27 seconds            80/tcp, 2019/tcp, 0.0.0.0:443->443/tcp, 0.0.0.0:443->443/udp, [::]:443->443/tcp, [::]:443->443/udp
+campus-lost-found-db-1      postgres:17-alpine            "docker-entrypoint.s…"   db        45 minutes ago   Up 3 minutes (healthy)   5432/tcp
+== df /mnt/data ==
+Filesystem     Type  Size  Used Avail Use% Mounted on
+/dev/nvme1n1   ext4  4.9G   47M  4.6G   2% /mnt/data
+== db rows ==
+2
+6e53574c4d1e9054a10b677941a363e7
+== health local ==
+{"status":"ok","database":"connected"}
+== SITE_ADDRESS ==
+SITE_ADDRESS=44-222-174-2.sslip.io
+== caddy cert log ==
+caddy-1  | {"level":"info","ts":1797637362.6729584,"logger":"tls.obtain","msg":"lock acquired","identifier":"44-222-174-2.sslip.io"}
+caddy-1  | {"level":"info","ts":1797637362.6730857,"logger":"tls.obtain","msg":"obtaining certificate","identifier":"44-222-174-2.sslip.io"}
+caddy-1  | {"level":"info","ts":1797637362.6776373,"logger":"http","msg":"waiting on internal rate limiter","identifiers":["44-222-174-2.sslip.io"],"ca":"https://acme-v02.api.letsencrypt.org/directory","account":""}
+caddy-1  | {"level":"info","ts":1797637362.677655,"logger":"http","msg":"done waiting on internal rate limiter","identifiers":["44-222-174-2.sslip.io"],"ca":"https://acme-v02.api.letsencrypt.org/directory","account":""}
+caddy-1  | {"level":"info","ts":1797637363.2272398,"logger":"http.acme_client","msg":"trying to solve challenge","identifier":"44-222-174-2.sslip.io","challenge_type":"tls-alpn-01","ca":"https://acme-v02.api.letsencrypt.org/directory"}
+caddy-1  | {"level":"info","ts":1797637364.776607,"logger":"http.acme_client","msg":"authorization finalized","identifier":"44-222-174-2.sslip.io","authz_status":"valid"}
+caddy-1  | {"level":"info","ts":1797637369.5351148,"logger":"tls.obtain","msg":"certificate obtained successfully","identifier":"44-222-174-2.sslip.io","issuer":"acme-v02.api.letsencrypt.org-directory"}
+caddy-1  | {"level":"info","ts":1797637369.5352232,"logger":"tls.obtain","msg":"releasing lock","identifier":"44-222-174-2.sslip.io"}
+  155 /home/ubuntu/aws-check-new.txt
+   95 /home/ubuntu/aws-network-check-new.txt
+  250 total
+
+Result:
+  - New public IP 44.222.174.2 discovered by demo-start.sh
+  - HTTPS hostname automatically updated: 32-197-40-220.sslip.io -> 44-222-174-2.sslip.io
+  - Caddy obtained a new Let's Encrypt certificate for 44-222-174-2.sslip.io (TLS-ALPN-01)
+  - READY https://44-222-174-2.sslip.io and HTTP http://44.222.174.2 both answer 200
+  - 2 items and same DB rows md5 6e53574c4d1e9054a10b677941a363e7 before/after; ext4 /mnt/data mounted
+  - aws-check.txt (155 lines) and aws-network-check.txt (95 lines) regenerated on the new IP

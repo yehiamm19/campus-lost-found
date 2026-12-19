@@ -1,0 +1,36 @@
+﻿===== 2026-12-18 final docker compose up -d --build (key lines) =====
+#2 DONE 0.0s
+#4 DONE 0.0s
+#3 DONE 10.0s
+#5 transferring context: 283B done
+#5 DONE 0.0s
+#6 resolve docker.io/library/node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 0.0s done
+#6 DONE 0.0s
+#7 transferring context: 1.75kB 0.0s done
+#7 DONE 0.0s
+#23 exporting layers done
+#23 exporting manifest sha256:8ceb1e1141b52935fbc9636c8e92a4e3a70b3fd558f12985037fa6092406222a done
+#23 exporting config sha256:e128c478e6bc5ede1037598492ba05376a420010fbeb5b8d3a5d19d2883bc396 done
+#23 exporting attestation manifest sha256:b0113079db8e86a1a1efbe1ed8f557b2f52c41d5626145b0c459eb73dca8a58d 0.0s done
+#23 exporting manifest list sha256:b27b1d28307ada3739831a14eabe88acc05b02360e3b714b03c0ee2af61f699c 0.0s done
+#23 naming to docker.io/library/campus-lost-found-app:1.0.0 done
+#23 unpacking to docker.io/library/campus-lost-found-app:1.0.0 0.0s done
+#23 DONE 0.1s
+#24 DONE 0.0s
+ Image campus-lost-found-app:1.0.0 Built 
+ Network campus-lost-found_backend Creating 
+ Network campus-lost-found_backend Created 
+ Volume campus-lost-found_pgdata Creating 
+ Volume campus-lost-found_pgdata Created 
+ Volume campus-lost-found_uploads Creating 
+ Volume campus-lost-found_uploads Created 
+ Container campus-lost-found-db-1 Creating 
+ Container campus-lost-found-db-1 Created 
+ Container campus-lost-found-app-1 Creating 
+ Container campus-lost-found-app-1 Created 
+ Container campus-lost-found-db-1 Starting 
+ Container campus-lost-found-db-1 Started 
+ Container campus-lost-found-db-1 Waiting 
+ Container campus-lost-found-db-1 Healthy 
+ Container campus-lost-found-app-1 Starting 
+ Container campus-lost-found-app-1 Started 

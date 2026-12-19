@@ -1,0 +1,9 @@
+# Database on EBS (/data/postgres): count | md5 of all rows
+before EC2 stop/start:      2|501b36d223d007dde085ac03e60f517c
+after EC2 stop/start:       2|501b36d223d007dde085ac03e60f517c
+/dev/nvme1n1 xfs
+campus-lost-found-app-1 Up About a minute (healthy)
+campus-lost-found-db-1 Up About a minute (healthy)
+ Network campus-lost-found_backend Removed 
+ Container campus-lost-found-app-1 Started 
+after container recreation: 2|501b36d223d007dde085ac03e60f517c

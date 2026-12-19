@@ -1,0 +1,42 @@
+# Captured 2026-12-15T12:08:41Z on ip-10-0-1-53.ec2.internal
+$ aws sts get-caller-identity
+{
+    "UserId": "AROAWX64IQVZOZY2HSJOP:i-0db150d2f57ce8455",
+    "Account": "463781528946",
+    "Arn": "arn:aws:sts::463781528946:assumed-role/LabRole/i-0db150d2f57ce8455"
+}
+
+$ docker compose ps
+NAME                      IMAGE                         COMMAND                  SERVICE   CREATED         STATUS                        PORTS
+campus-lost-found-app-1   campus-lost-found-app:1.0.0   "docker-entrypoint.s…"   app       2 minutes ago   Up About a minute (healthy)   0.0.0.0:80->3000/tcp, [::]:80->3000/tcp
+campus-lost-found-db-1    postgres:17-alpine            "docker-entrypoint.s…"   db        2 minutes ago   Up 2 minutes (healthy)        5432/tcp
+
+$ docker compose logs --tail 15 app
+app-1  | [db] Connected to db:5432/lostfound; schema is ready
+app-1  | [server] Campus Lost & Found API listening on port 3000
+app-1  | [http] POST /api/items -> 201 (9 ms)
+app-1  | [http] GET /api/items/1 -> 200 (3 ms)
+app-1  | [http] GET /api/items?search=Smoke%20test&type=LOST -> 200 (5 ms)
+app-1  | [http] POST /api/items -> 400 (1 ms)
+app-1  | [http] GET / -> 200 (6 ms)
+
+$ docker image ls campus-lost-found-app
+REPOSITORY              TAG       IMAGE ID       CREATED         SIZE
+campus-lost-found-app   1.0.0     32b89489077c   2 minutes ago   172MB
+
+$ cat /etc/os-release | head -2; uname -r
+NAME="Amazon Linux"
+VERSION="2023"
+6.18.65-133.195.amzn2023.x86_64
+
+$ curl -s http://169.254.169.254 (IMDSv2) instance-type / AZ / ami-id
+instance-type: t3.micro
+placement/availability-zone: us-east-1a
+ami-id: ami-077b05da33b42e8ba
+------------------------------------------
+|         DescribeInstanceStatus         |
++-----+------------+-----------+---------+
+| EBS | Instance   |   State   | System  |
++-----+------------+-----------+---------+
+|  ok |  ok        |  running  |  ok     |
++-----+------------+-----------+---------+

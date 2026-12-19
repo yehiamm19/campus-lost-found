@@ -1,0 +1,61 @@
+UI and responsive check (2026-12-18, final local Docker stack http://localhost:8080)
+================================================================================
+
+Tools: OpenCode in-app browser (Chromium) and headless Chrome DevTools Protocol
+(device emulation + cookies). Frontend: React 19 + Vite 8 + Bootstrap 5.3 + custom CSS.
+
+Guest viewport checks on the final seeded board (horizontal overflow test:
+document.documentElement.scrollWidth <= innerWidth; images loaded):
+- 375 x 812  (mobile)  /            scrollWidth 375 == 375   PASS  (5 images loaded)
+- 375 x 812  (mobile)  /items       scrollWidth 375 == 375   PASS  (5 thumbnails)
+- 375 x 812  (mobile)  /items/1     scrollWidth 375 == 375   PASS  (gallery images)
+- 375 x 812  (mobile)  /login       scrollWidth 375 == 375   PASS
+- 375 x 812  (mobile)  /register    scrollWidth 375 == 375   PASS
+- 768 x 1024 (tablet)  /items       scrollWidth 753 <= 768   PASS
+- 1280 x 900 (laptop)  /            scrollWidth 1265 <= 1280 PASS
+- 1280 x 900 (laptop)  /items/1     scrollWidth 1265 <= 1280 PASS
+- 1920 x 1080 (wide)   /            scrollWidth 1905 <= 1920 PASS
+
+Authenticated viewport checks (logged in as admin via session cookie):
+- 1280 x 900 /admin                 scrollWidth 1265 <= 1280 PASS (user menu visible)
+- 375 x 812  /admin                 scrollWidth 375 == 375   PASS (tables scroll inside panel)
+- 1280 x 900 /report                scrollWidth 1265 <= 1280 PASS
+
+Browser interaction checks (OpenCode in-app browser):
+- Guest home shows welcome callout (Log in / Create account), header links Log in +
+  Create account, public board + thumbnails render.                                   PASS
+- Guest clicking "Report an item" is redirected to /login with the message
+  "Please sign in first to report an item."; after login it returns to /report.      PASS
+- Login as student (yehia@campus.local): header shows name + USER badge + Log out;
+  /report shows "Posting as Yehia Mohamed"; form includes required Contact phone.    PASS
+- Report with photo: item created, redirected to details with success message,
+  CONTACT PHONE strip (+20...) + "Reported by Yehia Mohamed" visible, photo gallery
+  shows WebP size, Edit report + Delete report buttons + status/photo panels visible.  PASS
+- Edit report page: title + contact phone changed and saved -> details shows
+  "Report updated." and new values.                                                    PASS
+- Delete report (confirmed): navigates to /items and item disappears.                 PASS
+- Logout clears the header user and shows Log in / Create account again.              PASS
+- Register page: new account created via form, auto-signed in, redirected to board,
+  header shows the new name + USER badge.                                              PASS
+- Login as admin (admin@campus.local): header shows Admin link + ADMIN badge; /admin
+  opens Accounts (avatar-less table) and All reports; creating an account with role
+  admin works ("Account created for ..." and count increases); changing role to user
+  works ("... is now a normal user."); deleting that account works; self row's role
+  select and Delete button are disabled.                                               PASS
+- Admin password change: clicking "Change password" on a row opens the inline form;
+  mismatched confirm shows "The two passwords do not match."; with matching passwords
+  Save password succeeds ("Password updated for Sara Ali. Their existing sessions were
+  signed out."), row closes and account sessions are revoked (covered in auth-test).      PASS
+- Images and gallery viewer: card thumbnails + "N photos" chip, item gallery grid,
+  native <dialog> viewer with Photo x of N / Previous / Next / Close.                  PASS
+- Console errors: none observed on tested pages.
+- Accessibility basics: real links/buttons, visible :focus-visible outlines, labelled
+  form fields + autocomplete, text status labels (colour is not the only signal),
+  semantic headings, alt text on item photos, reduced-motion CSS fallback, native
+  dialog labelled controls, disabled controls for self-admin actions.
+
+Notes:
+- Local photos work without S3_BUCKET: WebP files in the uploads Docker volume served
+  read-only at /media/...; on EC2 with S3_BUCKET set the same flow uses S3 + presigned URLs.
+- Final local demo state: 3 accounts (Campus Admin, Yehia Mohamed, Sara Ali) and 6 seeded
+  synthetic reports (5 with illustrations); reset with "docker compose down -v".

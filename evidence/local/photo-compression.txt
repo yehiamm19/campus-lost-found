@@ -1,0 +1,4 @@
+﻿===== 2026-12-18 WebP conversion measurement (local) =====
+Input: large-photo.jpg, 3004359 bytes, 3600x2700 (JPEG quality 82)
+Converted object: image/webp, 234036 bytes, 1600x1200
+Saved 92.2% of the original size

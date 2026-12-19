@@ -1,0 +1,9 @@
+$ upload blue.png to item 2
+{"id":2,"title":"Blue water bottle","description":"Metal bottle with AIU sticker, deployed-on-EC2 test","category":"Other","type":"LOST","location":"Sports hall","date_reported":"2026-12-15","status":"OPEN","photo_key":"items/2/photo","created_at":"2026-12-15T12:09:29.673Z","updated_at":"2026-12-16T12:24:06.698Z","photo_url":"https://lostfound-photos-463781528946.s3.us-east-1.amazonaws.com/items/2/photo?<signature removed>"} HTTP 200
+$ upload green.png to item 2
+{"id":2,"title":"Blue water bottle","description":"Metal bottle with AIU sticker, deployed-on-EC2 test","category":"Other","type":"LOST","location":"Sports hall","date_reported":"2026-12-15","status":"OPEN","photo_key":"items/2/photo","created_at":"2026-12-15T12:09:29.673Z","updated_at":"2026-12-16T12:24:07.108Z","photo_url":"https://lostfound-photos-463781528946.s3.us-east-1.amazonaws.com/items/2/photo?<signature removed>"} HTTP 200
+link lifetime: Expires=300
+presigned URL  -> HTTP 200 1065 bytes, identical to green.png: yes
+no signature   -> HTTP 403
+tampered       -> HTTP 403
+expired link (310s old, lifetime 300s): <Message>Request has expired HTTP 403 

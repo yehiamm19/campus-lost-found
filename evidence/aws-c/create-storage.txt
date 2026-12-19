@@ -1,0 +1,4 @@
+[1/2] EBS data volume in us-east-1a
+[2/2] S3 bucket
+VOLUME_ID=vol-0c533f5376c6aca4d
+S3_BUCKET=lostfound-photos-463781528946

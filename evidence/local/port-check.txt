@@ -1,0 +1,4 @@
+﻿===== 2026-12-18 local DB port isolation =====
+localhost:5432 TcpTestSucceeded = False
+localhost:8080 TcpTestSucceeded = True
+docker compose port db 5432 => invalid IP:0

@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+*.pem
+*.key
+npm-debug.log*
+uploads/
+**/uploads/
+Cloud_Project.zip

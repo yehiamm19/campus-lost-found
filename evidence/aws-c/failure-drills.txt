@@ -1,0 +1,20 @@
+# Drill 1: app process crash
+before: app running/healthy restarts=0, health HTTP 200
+after kill -9: HTTP 000
+serving again after 1533 ms, without any manual action: app running/starting restarts=1
+
+# Drill 2: database stopped
+ Container campus-lost-found-db-1 Stopped 
+symptom: GET /api/items -> HTTP 500, /api/health -> {"status":"error","database":"unreachable","message":"getaddrinfo ENOTFOUND db"}
+Docker marks app unhealthy after 60 s
+diagnosis: docker compose ps -a
+NAME                      STATUS
+campus-lost-found-app-1   Up About a minute (unhealthy)
+campus-lost-found-db-1    Exited (0) About a minute ago
+diagnosis: docker compose logs
+app-1  | [db] Connected to db:5432/lostfound; schema is ready
+app-1  | [db] Unexpected error on idle client: terminating connection due to administrator command
+app-1  | [error] Error: getaddrinfo ENOTFOUND db
+ Container campus-lost-found-db-1 Started 
+fixed with "docker compose start db": API answers after 971 ms
+end: app running/healthy restarts=1, db running/healthy restarts=0, rows: {"total":2

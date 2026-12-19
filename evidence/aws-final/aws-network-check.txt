@@ -1,0 +1,95 @@
+== Caller identity (who am I?)
+-----------------------------------------------------------------------------------
+|                                GetCallerIdentity                                |
++---------+-----------------------------------------------------------------------+
+|  Account|  658588644010                                                         |
+|  Arn    |  arn:aws:sts::658588644010:assumed-role/LabRole/i-084f5ccf862305fc3   |
++---------+-----------------------------------------------------------------------+
+== VPC
+--------------------------------------------------------
+|                     DescribeVpcs                     |
++-------------+--------------+-------------------------+
+|    Cidr     |    Name      |          VpcId          |
++-------------+--------------+-------------------------+
+|  10.0.0.0/16|  cse363-vpc  |  vpc-065f6fda5aca28451  |
++-------------+--------------+-------------------------+
+== Subnets
+---------------------------------------------------------------------------------------------
+|                                      DescribeSubnets                                      |
++------------+---------------+--------------+-----------------+-----------------------------+
+|     AZ     | AutoPublicIP  |    Cidr      |      Name       |          SubnetId           |
++------------+---------------+--------------+-----------------+-----------------------------+
+|  us-east-1a|  False        |  10.0.2.0/24 |  private-subnet |  subnet-0e03148ceebd8adb8   |
+|  us-east-1a|  True         |  10.0.1.0/24 |  public-subnet  |  subnet-097b4751313d39969   |
++------------+---------------+--------------+-----------------+-----------------------------+
+== Internet Gateway
+----------------------------------------
+|       DescribeInternetGateways       |
++------------------------+-------------+
+|          IgwId         |    State    |
++------------------------+-------------+
+|  igw-04e516e3baffc681a |  available  |
++------------------------+-------------+
+== Route tables (routes and associated subnets)
+- Name: null
+  RouteTableId: rtb-09e814fe81b5e6554
+  Routes:
+  - - 10.0.0.0/16
+    - local
+  Subnets: []
+- Name: cse363-private-rt
+  RouteTableId: rtb-0ddd1e466f91a79e6
+  Routes:
+  - - 10.0.0.0/16
+    - local
+  Subnets:
+  - subnet-0e03148ceebd8adb8
+- Name: cse363-public-rt
+  RouteTableId: rtb-000c002a73233ce57
+  Routes:
+  - - 10.0.0.0/16
+    - local
+  - - 0.0.0.0/0
+    - igw-04e516e3baffc681a
+  Subnets:
+  - subnet-097b4751313d39969
+== Security groups and inbound rules
+- Group: default
+  GroupId: sg-04c1b56f501b755ff
+  Inbound:
+  - FromPort: null
+    Protocol: '-1'
+    Sources: []
+    ToPort: null
+- Group: cse363-app-sg
+  GroupId: sg-045d24f2cf8494fec
+  Inbound:
+  - FromPort: 80
+    Protocol: tcp
+    Sources:
+    - 0.0.0.0/0
+    ToPort: 80
+  - FromPort: 22
+    Protocol: tcp
+    Sources:
+    - 156.211.248.60/32
+    ToPort: 22
+  - FromPort: 443
+    Protocol: tcp
+    Sources:
+    - 0.0.0.0/0
+    ToPort: 443
+== EC2 instances in this VPC
+--------------------------------------------------------------------------------
+|                               DescribeInstances                              |
++-----------+------------------------------------------------------------------+
+|  AZ       |  us-east-1a                                                      |
+|  Id       |  i-084f5ccf862305fc3                                             |
+|  PrivateIP|  10.0.1.208                                                      |
+|  Profile  |  arn:aws:iam::658588644010:instance-profile/LabInstanceProfile   |
+|  PublicIP |  44.222.174.2                                                    |
+|  State    |  running                                                         |
+|  Subnet   |  subnet-097b4751313d39969                                        |
+|  Type     |  t3.small                                                        |
++-----------+------------------------------------------------------------------+
+Done (read-only).

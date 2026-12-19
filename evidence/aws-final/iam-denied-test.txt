@@ -1,0 +1,7 @@
+﻿$ whoami
+ubuntu
+
+# Test: an IAM action LabRole is not allowed to perform. Expected: AccessDenied.
+$ aws iam create-user --user-name test-denied
+
+aws: [ERROR]: An error occurred (AccessDenied) when calling the CreateUser operation: User: arn:aws:sts::658588644010:assumed-role/LabRole/i-084f5ccf862305fc3 is not authorized to perform: iam:CreateUser on resource: arn:aws:iam::658588644010:user/test-denied because no identity-based policy allows the iam:CreateUser action. Go to https://us-east-1.console.aws.amazon.com/iam/home?region=us-east-1#/authorization-details/eiy4sf9sr3sfvoumblb1drrdd for complete details, or call the GetRequestAuthorizationDetails API with the following authorization id: eiy4sf9sr3sfvoumblb1drrdd

@@ -1,0 +1,16 @@
+Security group: cse363-app-sg (sg-045d24f2cf8494fec) - restricting SSH 22 to 156.211.248.60/32
+Removing old SSH rule from 0.0.0.0/0
+
+SSH now allowed only from 156.211.248.60/32. Current ingress rules:
+------------------------
+|DescribeSecurityGroups|
++----------------------+
+|  tcp                 |
+|  80                  |
+|  80                  |
+|  0.0.0.0/0           |
+|  tcp                 |
+|  22                  |
+|  22                  |
+|  156.211.248.60/32   |
++----------------------+

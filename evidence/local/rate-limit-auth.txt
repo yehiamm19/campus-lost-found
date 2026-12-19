@@ -1,0 +1,7 @@
+﻿===== 2026-12-18 login/register rate limit test =====
+Endpoint: POST /api/auth/login with wrong credentials (no session created)
+Configured limit: 40 auth attempts per 15 minutes per client IP (login + register)
+First 40 requests: HTTP 401 count = 40
+41st request: HTTP 429 count = 1
+41st response body: {"errors":["Too many sign-in or sign-up attempts from this address. Please wait a few minutes and try again."]}
+41st response headers: RateLimit-Limit: 40; Retry-After: 897

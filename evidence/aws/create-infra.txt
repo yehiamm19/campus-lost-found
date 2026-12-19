@@ -1,0 +1,24 @@
+# Output of: SSH_CIDR=156.212.8.52/32 bash aws-create-infra.sh
+# Run in AWS CloudShell (us-east-1) as voclabs, 2026-12-15 ~12:02 UTC. Transcribed from the CloudShell terminal.
+[1/7] VPC
+[2/7] Subnets
+[3/7] Internet Gateway
+[4/7] Route tables
+[5/7] Security group
+[6/7] EC2 instance (t3.micro)
+[7/7] Waiting for the instance to run
+VPC_ID=vpc-0415a7f9d600c4a65
+PUB_SUBNET=subnet-00e12309845570d04
+PRIV_SUBNET=subnet-0e3c00d03720a8b03
+IGW_ID=igw-08b7de9c28be54d54
+PUB_RT=rtb-08c7cb1ec2f99b8c7
+PRIV_RT=rtb-0870202bb830509fc
+SG_ID=sg-0e96c2297c92b29d2
+AMI_ID=ami-077b05da33b42e8ba
+INSTANCE_ID=i-0db150d2f57ce8455
+PUBLIC_IP=98.88.75.146
+Done. Status checks take 2-4 more minutes: aws ec2 wait instance-status-ok --instance-ids i-0db150d2f57ce8455
+
+# Note: a first attempt from the Learner Lab page's built-in terminal failed with
+# "UnauthorizedOperation ... assumed-role/runserver/... is not authorized to perform ec2:DescribeVpcs"
+# (that terminal had no lab credentials). Nothing was created by that attempt. CloudShell was used instead.

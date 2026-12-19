@@ -1,0 +1,12 @@
+# Clean deployment: fresh copy of the repository files + .env from .env.example, new empty volume (2026-12-16T12:30:56Z)
+ Container cleantest-app-1 Started 
+cleantest-app-1 Up 7 seconds (healthy) 0.0.0.0:8090->3000/tcp, [::]:8090->3000/tcp
+cleantest-db-1 Up 13 seconds (healthy) 5432/tcp
+Testing http://localhost:8090
+PASS  health check ({"status":"ok","database":"connected"})
+PASS  create item -> HTTP 201, id=1
+PASS  retrieve item 1 -> HTTP 200
+PASS  item 1 appears in search results
+PASS  invalid item rejected -> HTTP 400
+
+All checks passed.

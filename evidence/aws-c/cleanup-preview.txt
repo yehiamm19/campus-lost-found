@@ -1,0 +1,11 @@
+Resources of project 'lostfound' in account 463781528946:
+  INSTANCES  i-0db150d2f57ce8455
+  VOLUMES    vol-0c533f5376c6aca4d
+  SNAPSHOTS  snap-0db496e44d056c522
+  BUCKET     lostfound-photos-463781528946
+  SGS        sg-0e96c2297c92b29d2
+  SUBNETS    subnet-00e12309845570d04 subnet-0e3c00d03720a8b03
+  RTS        rtb-08c7cb1ec2f99b8c7 rtb-0870202bb830509fc
+  IGWS       igw-08b7de9c28be54d54
+  VPC        vpc-0415a7f9d600c4a65
+Preview only. Nothing was deleted.

@@ -1,0 +1,4 @@
+# From laptop 156.212.71.48, EC2 44.222.203.193, 2026-12-16T12:28:37Z
+ALLOWED browser->80: HTTP 200
+BLOCKED internet->5432: BLOCKED
+BLOCKED SSH from unauthorized source (instance's own public IP): BLOCKED

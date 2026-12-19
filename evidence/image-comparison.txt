@@ -1,0 +1,8 @@
+Image build comparison, measured 2026-12-16 on the Windows 11 laptop (Docker Desktop), one run each.
+A = docs/experiments/Dockerfile.single-stage    B = Dockerfile (multi-stage)
+                                 A single-stage   B multi-stage
+Image size (docker image ls)     1.87 GB          272 MB
+First build, --no-cache          30.1 s           34.3 s
+Rebuild after 1 source change    27.2 s           1.8 s
+User (docker run ... whoami)     root             node
+Notes: values written down from the terminal after the runs. A and B also use different base images.

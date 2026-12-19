@@ -1,0 +1,31 @@
+﻿===== 2026-12-18 accounts & admin test (scripts/auth-test.sh, incl. password change) =====
+Testing http://localhost:8080
+PASS  admin login -> 200 role admin
+PASS  session cookie is HttpOnly + SameSite=Lax
+PASS  register normal user (admin role ignored)
+PASS  duplicate email -> 409
+PASS  wrong password -> 401
+PASS  /api/auth/me returns the signed-in user
+PASS  signed-in user creates item with owner + phone
+PASS  user B cannot PUT another user's item -> 403
+PASS  user B cannot PATCH another user's item -> 403
+PASS  user B cannot DELETE another user's item -> 403
+PASS  owner edits item and status
+PASS  admin lists accounts
+PASS  account list never exposes password hashes
+PASS  admin creates an admin account -> 201
+PASS  normal user blocked from /api/admin/users -> 403
+PASS  admin promotes/demotes B (access follows role)
+PASS  admin password change rejects <8 chars -> 400
+PASS  normal user cannot change another account's password -> 403
+PASS  admin changes user B password -> 200
+PASS  password change revokes the account's old sessions
+PASS  old password rejected (401), new password works (200)
+PASS  admin cannot delete or demote self
+PASS  admin edits any item
+PASS  admin deletes user's item -> item 404, photo gone (HTTP 404)
+PASS  admin deletes accounts; deleted user login -> 401
+PASS  logout clears the session
+
+All auth checks passed.
+

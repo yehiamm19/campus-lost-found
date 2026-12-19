@@ -1,0 +1,31 @@
+# Network boundary tests, 2026-12-15 (~12:07 UTC). EC2 public IP 98.88.75.146.
+# Laptop public IP (authorized SSH source): 156.212.8.52/32
+
+## N1 ALLOWED: internet -> app :80 (from laptop, Git Bash)
+$ bash scripts/smoke-test.sh http://98.88.75.146
+PASS  health check ({"status":"ok","database":"connected"})
+PASS  create item -> HTTP 201, id=1
+PASS  retrieve item 1 -> HTTP 200
+PASS  item 1 appears in search results
+PASS  invalid item rejected -> HTTP 400
+All checks passed.
+$ curl -s -o /dev/null -w "%{http_code}" http://98.88.75.146/   -> 200 text/html
+Browser: report "Blue water bottle" submitted on http://98.88.75.146/report -> /items/2, still shown after F5.
+
+## N2 ALLOWED: app container -> db over the Compose network (on EC2)
+$ docker compose exec -T app node -e "require('net').connect(5432,'db')..."
+N2: db:5432 reachable from app container
+
+## N3 BLOCKED: internet -> PostgreSQL 5432 (from laptop, PowerShell)
+$ Test-NetConnection 98.88.75.146 -Port 5432
+TcpTestSucceeded : False
+Controls from the same laptop: port 80 -> True, port 22 -> True (laptop IP is authorized)
+Also from inside the VPC via the public IP: 5432 -> BLOCKED
+
+## N4 BLOCKED: SSH from a source outside the authorized /32 (on EC2, to its own public IP;
+## traffic arrives with source = 98.88.75.146, which is not in the SSH rule)
+$ timeout 6 bash -c "</dev/tcp/98.88.75.146/22" && echo OPEN || echo BLOCKED
+BLOCKED
+sshd IS listening on 0.0.0.0:22 (ss -tlnp), so the block comes from the security group.
+
+## Host listening sockets on EC2 (sudo ss -tlnp): 0.0.0.0:80 docker-proxy, 0.0.0.0:22 sshd. Nothing on 5432.

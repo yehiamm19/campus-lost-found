@@ -1,0 +1,41 @@
+# Optional HTTPS extension for CSE363 (bonus work, NOT part of the core design).
+# Adds a Caddy reverse proxy that terminates TLS on 443 and forwards to app:3000.
+# The core HTTP endpoint on port 80 stays directly on the app, so both work:
+#   http://<IP>                         (core deployment, unchanged)
+#   https://<IP-with-dashes>.sslip.io   (bonus HTTPS via Let's Encrypt)
+#
+# Do NOT auto-load this file with the default stack. Use it explicitly:
+#   docker compose -f compose.yaml -f extras/https/compose.https.yaml up -d --build
+#
+# Prerequisites:
+#   - .env has SITE_ADDRESS (e.g. 32-197-40-220.sslip.io or app.example.com)
+#   - Security group allows inbound TCP 443 (bonus step; ask instructor first)
+#   - For HTTPS cookies: TRUST_PROXY=1 is set below so Express sees X-Forwarded-Proto
+#     and marks the session cookie Secure automatically on HTTPS (HTTP still works).
+
+services:
+  app:
+    environment:
+      TRUST_PROXY: "1"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?Set SITE_ADDRESS in .env, e.g. 32-197-40-220.sslip.io}
+    ports:
+      - "443:443"
+      - "443:443/udp"   # HTTP/3 (QUIC); optional, Caddy serves HTTP/2 over TCP too
+    volumes:
+      - ./extras/https/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - backend
+
+volumes:
+  caddy_data:
+  caddy_config:

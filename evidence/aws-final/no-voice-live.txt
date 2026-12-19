@@ -1,0 +1,8 @@
+assets ['/assets/index-CroLP3ym.js']
+/assets/index-CroLP3ym.js mic= False voice= False speech= False key_leak= False
+chat provider gemini model gemini-3.5-flash-lite steps 2
+answer ╪ث┘ê┘ ┘é╪╖╪╣╪ر ┘à┘┘é┘ê╪»╪ر ┘ç┘è:
+- **╪د┘╪╣┘┘ê╪د┘:** Photo test item 1797634120 (╪▒┘é┘à ╪د┘╪ز┘é╪▒┘è╪▒: 2)
+- **╪د┘┘à┘ê┘é╪╣:** Test bench
+- **╪د┘╪ص╪د┘╪ر:** OPEN
+transcribe status 404

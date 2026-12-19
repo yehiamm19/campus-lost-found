@@ -1,0 +1,155 @@
+CSE363 aws-check.sh - 2026-12-18T23:43:10Z - region us-east-1 - project tag cse363
+
+== 1. Caller identity (aws sts get-caller-identity)
+-----------------------------------------------------------------------------------
+|                                GetCallerIdentity                                |
++---------+-----------------------------------------------------------------------+
+|  Account|  658588644010                                                         |
+|  Arn    |  arn:aws:sts::658588644010:assumed-role/LabRole/i-084f5ccf862305fc3   |
+|  UserId |  AROAZSVXRGKVGXV36KQQC:i-084f5ccf862305fc3                            |
++---------+-----------------------------------------------------------------------+
+
+== 2. VPC, subnets and routing (aws ec2 describe-vpcs / describe-subnets / describe-route-tables)
+---------------------------------------------------------------------
+|                           DescribeVpcs                            |
++-------------+-------------+------------+--------------------------+
+|    Cidr     |    Name     |   State    |          VpcId           |
++-------------+-------------+------------+--------------------------+
+|  10.0.0.0/16|  cse363-vpc |  available |  vpc-065f6fda5aca28451   |
++-------------+-------------+------------+--------------------------+
+--------------------------------------------------------------------------------------------
+|                                      DescribeSubnets                                     |
++------------+--------------+--------------+-----------------+-----------------------------+
+|     AZ     |    Cidr      | MapPublicIP  |      Name       |          SubnetId           |
++------------+--------------+--------------+-----------------+-----------------------------+
+|  us-east-1a|  10.0.2.0/24 |  False       |  private-subnet |  subnet-0e03148ceebd8adb8   |
+|  us-east-1a|  10.0.1.0/24 |  True        |  public-subnet  |  subnet-097b4751313d39969   |
++------------+--------------+--------------+-----------------+-----------------------------+
+----------------------------------------
+|       DescribeInternetGateways       |
++------------------------+-------------+
+|          IgwId         |    State    |
++------------------------+-------------+
+|  igw-04e516e3baffc681a |  available  |
++------------------------+-------------+
+- Name: null
+  RouteTableId: rtb-09e814fe81b5e6554
+  Routes:
+  - - 10.0.0.0/16
+    - local
+- Name: cse363-private-rt
+  RouteTableId: rtb-0ddd1e466f91a79e6
+  Routes:
+  - - 10.0.0.0/16
+    - local
+- Name: cse363-public-rt
+  RouteTableId: rtb-000c002a73233ce57
+  Routes:
+  - - 10.0.0.0/16
+    - local
+  - - 0.0.0.0/0
+    - igw-04e516e3baffc681a
+- GroupId: sg-04c1b56f501b755ff
+  Inbound:
+  - FromPort: null
+    Protocol: '-1'
+    Sources: []
+    ToPort: null
+  Name: default
+- GroupId: sg-045d24f2cf8494fec
+  Inbound:
+  - FromPort: 80
+    Protocol: tcp
+    Sources:
+    - 0.0.0.0/0
+    ToPort: 80
+  - FromPort: 22
+    Protocol: tcp
+    Sources:
+    - 156.211.248.60/32
+    ToPort: 22
+  - FromPort: 443
+    Protocol: tcp
+    Sources:
+    - 0.0.0.0/0
+    ToPort: 443
+  Name: cse363-app-sg
+
+== 3. EC2 instance (aws ec2 describe-instances)
+---------------------------------------------------------------------------------
+|                               DescribeInstances                               |
++------------+------------------------------------------------------------------+
+|  AMI       |  ami-0bc61800db4b2b4d5                                           |
+|  AZ        |  us-east-1a                                                      |
+|  InstanceId|  i-084f5ccf862305fc3                                             |
+|  Key       |  cse363-key                                                      |
+|  Name      |  cse363-server                                                   |
+|  PrivateIP |  10.0.1.208                                                      |
+|  Profile   |  arn:aws:iam::658588644010:instance-profile/LabInstanceProfile   |
+|  PublicIP  |  44.222.174.2                                                    |
+|  State     |  running                                                         |
+|  Type      |  t3.small                                                        |
++------------+------------------------------------------------------------------+
+Status checks:
+-----------------------------------------------------------
+|                 DescribeInstanceStatus                  |
++-----+-----------------------+-----------------+---------+
+| EBS |       Instance        |  InstanceCheck  | System  |
++-----+-----------------------+-----------------+---------+
+|  ok |  i-084f5ccf862305fc3  |  ok             |  ok     |
++-----+-----------------------+-----------------+---------+
+
+== 4. EBS data volume and snapshots (aws ec2 describe-volumes / describe-snapshots)
+-----------------------------------------------------------------------------------------------------------
+|                                             DescribeVolumes                                             |
++------------+------------+------------+------+--------------+---------+--------+-------------------------+
+|     AZ     |  Device    | Encrypted  | GiB  |    Name      |  State  | Type   |        VolumeId         |
++------------+------------+------------+------+--------------+---------+--------+-------------------------+
+|  us-east-1a|  /dev/sdf  |  True      |  5   |  cse363-data |  in-use |  gp3   |  vol-03b495906a536b59a  |
+|  us-east-1a|  /dev/sda1 |  False     |  8   |  None        |  in-use |  gp3   |  vol-05cf748d28fc6fbc6  |
++------------+------------+------------+------+--------------+---------+--------+-------------------------+
+------------------------------------------------------------------------------------------------------------------------------------------
+|                                                            DescribeSnapshots                                                           |
++----------------------+-----------+-------------------------+------------------------------------+------------+-------------------------+
+|         Name         | Progress  |       SnapshotId        |              Started               |   State    |         Volume          |
++----------------------+-----------+-------------------------+------------------------------------+------------+-------------------------+
+|  cse363-data-snapshot|  100%     |  snap-061fc8d1a7ebb7e9d |  2026-12-18T22:44:11.741000+00:00  |  completed |  vol-03b495906a536b59a  |
+|  cse363-data-backup  |  100%     |  snap-096c36fe2ad611a99 |  2026-12-18T22:58:36.515000+00:00  |  completed |  vol-03b495906a536b59a  |
++----------------------+-----------+-------------------------+------------------------------------+------------+-------------------------+
+
+== 5. S3 bucket cse363-photos-658588644010 (aws s3api head-bucket / get-bucket-versioning / get-public-access-block / list-object-versions)
+-- bucket exists: cse363-photos-658588644010
+-- versioning:
+-----------------------
+| GetBucketVersioning |
++---------+-----------+
+|  Status |  Enabled  |
++---------+-----------+
+-- Block Public Access:
+-----------------------------------
+|      GetPublicAccessBlock       |
++-------------------------+-------+
+|  BlockPublicAcls        |  True |
+|  BlockPublicPolicy      |  True |
+|  IgnorePublicAcls       |  True |
+|  RestrictPublicBuckets  |  True |
++-------------------------+-------+
+-- demo object versions (demo/version-demo.txt - should show 2 versions):
+---------------------------------------------------------------------------------------
+|                                 ListObjectVersions                                  |
++----------+-----------------------------+-------+------------------------------------+
+| IsLatest |        LastModified         | Size  |             VersionId              |
++----------+-----------------------------+-------+------------------------------------+
+|  True    |  2026-12-18T20:24:43+00:00  |  75   |  oWNV5Rn.Wp0tX10YfS15Pm709BEXcVga  |
+|  False   |  2026-12-18T20:24:40+00:00  |  65   |  P7uAw_AdNuGtxV.UPLoHind8juQhHYPa  |
++----------+-----------------------------+-------+------------------------------------+
+-- all objects/versions (summary):
+-------------------------------
+|     ListObjectVersions      |
++----------------+------------+
+|  DeleteMarkers | Versions   |
++----------------+------------+
+|  0             |  6         |
++----------------+------------+
+
+Done (read-only). Saved output can be pasted into evidence/aws-final/aws-check.txt.

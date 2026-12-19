@@ -1,0 +1,19 @@
+# Keep the build context small and never send secrets into an image.
+**/node_modules
+**/dist
+**/npm-debug.log*
+.env
+.env.*
+!.env.example
+.git
+.gitignore
+docs
+evidence
+scripts
+*.md
+*.pem
+*.key
+**/uploads
+Dockerfile
+compose.yaml
+.dockerignore

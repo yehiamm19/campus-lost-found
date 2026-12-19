@@ -1,0 +1,62 @@
+﻿== Runtime ==
+OS: Ubuntu 24.04.5 LTS (7.0.0-1021-aws)
+hostname: ip-10-0-1-208
+user: ubuntu
+cloud-init: status: done
+docker: Docker version 29.10.2, build 57d3ebd
+compose: Docker Compose version v5.8.1
+aws-cli: aws-cli/2.44.4 Python/3.14.10 Linux/7.0.0-1021-aws exe/x86_64.ubuntu.24
+caller: arn:aws:sts::658588644010:assumed-role/LabRole/i-084f5ccf862305fc3
+== Containers ==
+NAMES                     STATUS                        PORTS
+campus-lost-found-app-1   Up 35 seconds (healthy)       0.0.0.0:80->3000/tcp, [::]:80->3000/tcp
+campus-lost-found-db-1    Up About a minute (healthy)   5432/tcp
+== Health ==
+{"status":"ok","database":"connected"}
+== Storage mount ==
+/dev/nvme1n1   ext4  4.9G   47M  4.6G   2% /mnt/data
+UUID=68670a63-1412-4eb0-bd3b-71d183d1607f /mnt/data ext4 defaults,nofail 0 2
+db bind mount: bind /mnt/data/postgres -> /var/lib/postgresql/data
+== Image ==
+campus-lost-found-app:1.0.0 314MB
+== Project path ==
+/home/ubuntu/campus-lost-found
+Cloud_Project.zip
+Dockerfile
+README.md
+aws-check.sh
+backend
+compose.yaml
+docs
+evidence
+frontend
+scripts
+== .env (secrets hidden) ==
+DB_NAME=lostfound
+DB_USER=lostfound_app
+DB_PASSWORD=<hidden>
+APP_PORT=80
+DB_DATA=/mnt/data/postgres
+S3_BUCKET=cse363-photos-658588644010
+AWS_REGION=us-east-1
+
+== Persistence: container recreation (docker compose down -> up) ==
+before: 2 rows; md5=6e53574c4d1e9054a10b677941a363e7
+containers after down: 0
+health after up: HTTP 200
+after:  2 rows; md5=6e53574c4d1e9054a10b677941a363e7
+NAME                      STATUS                            PORTS
+campus-lost-found-app-1   Up 4 seconds (health: starting)   0.0.0.0:80->3000/tcp, [::]:80->3000/tcp
+campus-lost-found-db-1    Up 10 seconds (healthy)           5432/tcp
+== EBS files ==
+PG_VERSION
+base
+global
+pg_commit_ts
+pg_dynshmem
+pg_hba.conf
+pg_ident.conf
+pg_logical
+== S3 photo still served (presigned URL from item 2) ==
+presigned URL host: cse363-photos-658588644010.s3.us-east-1.amazonaws.com
+photo fetch HTTP: 200

@@ -1,0 +1,15 @@
+﻿===== 2026-12-18 photo feature test (scripts/photo-test.sh, final build, with accounts) =====
+Testing http://localhost:8080
+PASS  create item -> HTTP 201, id=11
+PASS  upload 2 photos -> count=2
+PASS  stored as image/webp
+PASS  fetch photo URL -> HTTP 200 image/webp
+PASS  non-image rejected -> HTTP 400
+PASS  file over 5 MB rejected -> HTTP 413
+PASS  reach the limit of 5 photos
+PASS  6th photo rejected -> HTTP 400
+PASS  delete photo -> count=4
+PASS  deleted photo URL no longer served (HTTP 404)
+
+All photo checks passed.
+

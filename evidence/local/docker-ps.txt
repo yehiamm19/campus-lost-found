@@ -1,0 +1,19 @@
+﻿===== 2026-12-18 local stack verification (final, with accounts) =====
+NAME                      IMAGE                         COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+campus-lost-found-app-1   campus-lost-found-app:1.0.0   "docker-entrypoint.sظخ"   app       53 seconds ago   Up 12 seconds (healthy)   0.0.0.0:8080->3000/tcp, [::]:8080->3000/tcp
+campus-lost-found-db-1    postgres:17-alpine            "docker-entrypoint.sظخ"   db        54 seconds ago   Up 53 seconds (healthy)   5432/tcp
+
+--- health ---
+{"status":"ok","database":"connected"}
+--- auth/me (guest) ---
+{"user":null}
+--- meta ---
+{"types":["LOST","FOUND"],"statuses":["OPEN","CLAIMED","RETURNED"],"categories":["Electronics","ID & Cards","Keys","Bags & Wallets","Clothing","Books & Stationery","Accessories","Other"],"photos_enabled":true,"photo_storage":"local","max_photos":5,"max_photo_mb":5}
+--- exec whoami ---
+node
+--- image size ---
+campus-lost-found-app:1.0.0 314MB
+--- SPA routes ---
+GET / -> HTTP 200 (Campus Lost & Found HTML)
+GET /items/1 -> HTTP 200 (React Router fallback index.html)
+GET /admin -> HTTP 200 (React Router fallback; API still requires admin role)

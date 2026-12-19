@@ -1,0 +1,10 @@
+before: {"total":2,"lost":2,"found":0,"returned":0,"r
+ Network campus-lost-found_backend Removed 
+ Container campus-lost-found-app-1 Started 
+after recreate: {"total":2,"lost":2,"found":0,"returned":0,"r
+ id |        title        | type | status 
+----+---------------------+------+--------
+  1 | Smoke test umbrella | LOST | OPEN
+  2 | Blue water bottle   | LOST | OPEN
+(2 rows)
+

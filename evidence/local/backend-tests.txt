@@ -1,0 +1,30 @@
+﻿===== 2026-12-18 backend unit tests (npm test) =====
+
+> campus-lost-found-backend@1.0.0 test
+> node --test test/*.test.js
+
+ظ£¤ detects WebP from magic bytes (1.1289ms)
+ظ£¤ converts PNG to WebP and keeps aspect ratio within the limit (19.7814ms)
+ظ£¤ converts JPEG to WebP without upscaling small images (7.0782ms)
+ظ£¤ rejects non-image data and broken images (1.8522ms)
+ظ£¤ hashes a password with a random salt and verifies it (264.4187ms)
+ظ£¤ allows requests up to the limit then returns 429 with Retry-After (1.8816ms)
+ظ£¤ accepts a complete valid item (3.2258ms)
+ظ£¤ rejects missing required fields (0.2589ms)
+ظ£¤ validates contact phone numbers (1.3356ms)
+ظ£¤ validates account registration fields and login fields (0.6946ms)
+ظ£¤ rejects wrong type and category (0.3414ms)
+ظ£¤ rejects future and impossible dates (0.2668ms)
+ظ£¤ rejects text that is too long (0.2329ms)
+ظ£¤ validates status values (0.2529ms)
+ظ£¤ detects images by content, not by name (0.5504ms)
+ظ£¤ parses ids safely (0.6209ms)
+ظ╣ tests 16
+ظ╣ suites 0
+ظ╣ pass 16
+ظ╣ fail 0
+ظ╣ cancelled 0
+ظ╣ skipped 0
+ظ╣ todo 0
+ظ╣ duration_ms 389.3521
+

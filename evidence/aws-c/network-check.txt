@@ -1,0 +1,90 @@
+== Caller identity (who am I?)
+-----------------------------------------------------------------------------------
+|                                GetCallerIdentity                                |
++---------+-----------------------------------------------------------------------+
+|  Account|  463781528946                                                         |
+|  Arn    |  arn:aws:sts::463781528946:assumed-role/LabRole/i-0db150d2f57ce8455   |
++---------+-----------------------------------------------------------------------+
+== VPC
+-----------------------------------------------------------
+|                      DescribeVpcs                       |
++-------------+-----------------+-------------------------+
+|    Cidr     |      Name       |          VpcId          |
++-------------+-----------------+-------------------------+
+|  10.0.0.0/16|  lostfound-vpc  |  vpc-0415a7f9d600c4a65  |
++-------------+-----------------+-------------------------+
+== Subnets
+---------------------------------------------------------------------------------------------------
+|                                         DescribeSubnets                                         |
++------------+---------------+--------------+-----------------------+-----------------------------+
+|     AZ     | AutoPublicIP  |    Cidr      |         Name          |          SubnetId           |
++------------+---------------+--------------+-----------------------+-----------------------------+
+|  us-east-1a|  True         |  10.0.1.0/24 |  lostfound-public-1a  |  subnet-00e12309845570d04   |
+|  us-east-1a|  False        |  10.0.2.0/24 |  lostfound-private-1a |  subnet-0e3c00d03720a8b03   |
++------------+---------------+--------------+-----------------------+-----------------------------+
+== Internet Gateway
+----------------------------------------
+|       DescribeInternetGateways       |
++------------------------+-------------+
+|          IgwId         |    State    |
++------------------------+-------------+
+|  igw-08b7de9c28be54d54 |  available  |
++------------------------+-------------+
+== Route tables (routes and associated subnets)
+- Name: lostfound-public-rt
+  RouteTableId: rtb-08c7cb1ec2f99b8c7
+  Routes:
+  - - 10.0.0.0/16
+    - local
+  - - 0.0.0.0/0
+    - igw-08b7de9c28be54d54
+  Subnets:
+  - subnet-00e12309845570d04
+- Name: lostfound-private-rt
+  RouteTableId: rtb-0870202bb830509fc
+  Routes:
+  - - 10.0.0.0/16
+    - local
+  Subnets:
+  - subnet-0e3c00d03720a8b03
+- Name: null
+  RouteTableId: rtb-05de950ab386c592a
+  Routes:
+  - - 10.0.0.0/16
+    - local
+  Subnets: []
+== Security groups and inbound rules
+- Group: lostfound-app-sg
+  GroupId: sg-0e96c2297c92b29d2
+  Inbound:
+  - FromPort: 80
+    Protocol: tcp
+    Sources:
+    - 0.0.0.0/0
+    ToPort: 80
+  - FromPort: 22
+    Protocol: tcp
+    Sources:
+    - 156.212.71.48/32
+    ToPort: 22
+- Group: default
+  GroupId: sg-0f5a7dbd1d46c09d8
+  Inbound:
+  - FromPort: null
+    Protocol: '-1'
+    Sources: []
+    ToPort: null
+== EC2 instances in this VPC
+--------------------------------------------------------------------------------
+|                               DescribeInstances                              |
++-----------+------------------------------------------------------------------+
+|  AZ       |  us-east-1a                                                      |
+|  Id       |  i-0db150d2f57ce8455                                             |
+|  PrivateIP|  10.0.1.53                                                       |
+|  Profile  |  arn:aws:iam::463781528946:instance-profile/LabInstanceProfile   |
+|  PublicIP |  44.222.203.193                                                  |
+|  State    |  running                                                         |
+|  Subnet   |  subnet-00e12309845570d04                                        |
+|  Type     |  t3.micro                                                        |
++-----------+------------------------------------------------------------------+
+Done (read-only).

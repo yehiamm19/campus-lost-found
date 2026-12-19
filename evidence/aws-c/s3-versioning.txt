@@ -1,0 +1,26 @@
+$ aws s3api list-object-versions
+-------------------------------------------------------------------------------------------------------------------
+|                                               ListObjectVersions                                                |
++------------------------------------+---------+-----------------------------+------------------------------------+
+|                ETag                | Latest  |          Modified           |              Version               |
++------------------------------------+---------+-----------------------------+------------------------------------+
+|  "a41c964217f344892a1169fa23179e4e"|  True   |  2026-12-16T12:24:08+00:00  |  cVNqy6x66W8Hd5aSln0LjOiWEBX8XeYn  |
+|  "2395ba4ba1c4c7d6122b4bbc8b1c0ac6"|  False  |  2026-12-16T12:24:07+00:00  |  zY198kn7qofyvXfdG4uScbSHNMOqeUsF  |
++------------------------------------+---------+-----------------------------+------------------------------------+
+$ get-object --version-id zY198kn7qofyvXfdG4uScbSHNMOqeUsF (the previous photo)
+image/png	1065
+2395ba4ba1c4c7d6122b4bbc8b1c0ac6  -
+-------------------------------------
+|       GetPublicAccessBlock        |
++-----------------------------------+
+|| PublicAccessBlockConfiguration  ||
+|+-------------------------+-------+|
+||  BlockPublicAcls        |  True ||
+||  BlockPublicPolicy      |  True ||
+||  IgnorePublicAcls       |  True ||
+||  RestrictPublicBuckets  |  True ||
+|+-------------------------+-------+|
+{
+    "SSEAlgorithm": "AES256"
+}
+local blue.png (first upload) md5: 2395ba4ba1c4c7d6122b4bbc8b1c0ac6 *-

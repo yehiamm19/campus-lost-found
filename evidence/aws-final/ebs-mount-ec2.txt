@@ -1,0 +1,28 @@
+﻿== df -hT /mnt/data ==
+Filesystem     Type  Size  Used Avail Use% Mounted on
+/dev/nvme1n1   ext4  4.9G   47M  4.6G   1% /mnt/data
+
+== ls /mnt/data/postgres ==
+total 136
+drwx------ 19   70 root  4096 Dec 18 22:43 .
+drwxr-xr-x  4 root root  4096 Dec 18 20:39 ..
+-rw-------  1   70   70     3 Dec 18 22:43 PG_VERSION
+drwx------  6   70   70  4096 Dec 18 22:43 base
+drwx------  2   70   70  4096 Dec 18 22:44 global
+drwx------  2   70   70  4096 Dec 18 22:43 pg_commit_ts
+drwx------  2   70   70  4096 Dec 18 22:43 pg_dynshmem
+-rw-------  1   70   70  5743 Dec 18 22:43 pg_hba.conf
+-rw-------  1   70   70  2640 Dec 18 22:43 pg_ident.conf
+drwx------  4   70   70  4096 Dec 18 22:43 pg_logical
+drwx------  4   70   70  4096 Dec 18 22:43 pg_multixact
+
+== db container mounts ==
+bind /mnt/data/postgres -> /var/lib/postgresql/data
+
+== fstab ==
+UUID=68670a63-1412-4eb0-bd3b-71d183d1607f /mnt/data ext4 defaults,nofail 0 2
+
+== compose ps ==
+NAME                      IMAGE                         COMMAND                  SERVICE   CREATED              STATUS                        PORTS
+campus-lost-found-app-1   campus-lost-found-app:1.0.0   "docker-entrypoint.sظخ"   app       About a minute ago   Up About a minute (healthy)   0.0.0.0:80->3000/tcp, [::]:80->3000/tcp
+campus-lost-found-db-1    postgres:17-alpine            "docker-entrypoint.sظخ"   db        About a minute ago   Up About a minute (healthy)   5432/tcp

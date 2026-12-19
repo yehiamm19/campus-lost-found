@@ -1,0 +1,17 @@
+$ list-attached-role-policies LabRole
+arn:aws:iam::463781528946:policy/c234022a5883450l19154797t1w463781528946-VocLabPolicy2-bY7PXfHGKKZI
+arn:aws:iam::463781528946:policy/c234022a5883450l19154797t1w463781528946-VocLabPolicy1-K46iAdujW6oQ
+arn:aws:iam::463781528946:policy/c234022a5883450l19154797t1w463781528946-VocLabPolicy3-xIircuEp4rrv
+arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
+arn:aws:iam::aws:policy/AmazonEKSClusterPolicy
+arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly
+arn:aws:iam::aws:policy/AmazonEKSWorkerNodePolicy
+$ list-role-policies LabRole
+$ ALLOWED: sts get-caller-identity
+arn:aws:sts::463781528946:assumed-role/LabRole/i-0db150d2f57ce8455
+$ read-only probe: iam list-users
+0
+$ read-only probe: organizations describe-organization
+
+aws: [ERROR]: An error occurred (AccessDeniedException) when calling the DescribeOrganization operation: You don't have permissions to access this resource.
+$ DENIED: iam get-policy  -> aws: [ERROR]: An error occurred (AccessDenied) when calling the GetPolicy operation: User: arn:aws:sts::463781528946:assumed-role/LabRole/i-0db150d2f57ce8455 is not authorized to perform: iam:GetPolicy on resource: policy arn:aws:iam::463781528946:policy/c234022a5883450l19154797t1w463781528946-VocLabPolicy2-bY7PXfHGKKZI with an explicit deny in an identity-based policy: arn:aws:iam::463781528946:policy/c234022a5883450l19154797t1w463781528946-VocLabPolicy2-bY7PXfHGKKZI. Go to https://us-east-1.console.aws.amazon.com/iam/home?region=us-east-1#/authorization-details/4vhm0nfmt9k6c09vshvegjpgd for complete details, or call the GetRequestAuthorizationDetails API with the following authorization id: 4vhm0nfmt9k6c09vshvegjpgd

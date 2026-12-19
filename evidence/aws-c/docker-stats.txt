@@ -1,0 +1,11 @@
+NAME                      CPU %     MEM USAGE / LIMIT
+campus-lost-found-app-1   0.00%     24.05MiB / 913.1MiB
+campus-lost-found-db-1    0.02%     22.34MiB / 913.1MiB
+               total        used        free      shared  buff/cache   available
+Mem:             913         318         105          14         488         429
+Swap:           1023          14        1009
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p1  8.0G  4.1G  3.9G  52% /
+/dev/nvme1n1     10G  152M  9.8G   2% /data
+REPOSITORY              TAG       IMAGE ID       CREATED         SIZE
+campus-lost-found-app   1.0.0     ab6204da3e0d   4 minutes ago   181MB

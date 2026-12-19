@@ -1,0 +1,11 @@
+Resources of project 'cse363' in account 658588644010:
+  INSTANCES  i-084f5ccf862305fc3
+  VOLUMES    vol-03b495906a536b59a
+  SNAPSHOTS  snap-061fc8d1a7ebb7e9d snap-096c36fe2ad611a99
+  BUCKET     cse363-photos-658588644010
+  SGS        sg-045d24f2cf8494fec
+  SUBNETS    subnet-0e03148ceebd8adb8 subnet-097b4751313d39969
+  RTS        rtb-0ddd1e466f91a79e6 rtb-000c002a73233ce57
+  IGWS       igw-04e516e3baffc681a
+  VPC        vpc-065f6fda5aca28451
+Preview only. Nothing was deleted.

@@ -1,0 +1,10 @@
+﻿===== 2026-12-18 local failure drill: database stopped and restarted =====
+ Container campus-lost-found-db-1 Stopping 
+ Container campus-lost-found-db-1 Stopped 
+health while db stopped: HTTP 503 
+ Container campus-lost-found-db-1 Starting 
+ Container campus-lost-found-db-1 Started 
+health after db start: HTTP 200 {"status":"ok","database":"connected"}
+NAME                      IMAGE                         COMMAND                  SERVICE   CREATED              STATUS                            PORTS
+campus-lost-found-app-1   campus-lost-found-app:1.0.0   "docker-entrypoint.sظخ"   app       About a minute ago   Up About a minute (healthy)       0.0.0.0:8080->3000/tcp, [::]:8080->3000/tcp
+campus-lost-found-db-1    postgres:17-alpine            "docker-entrypoint.sظخ"   db        About a minute ago   Up 4 seconds (health: starting)   5432/tcp

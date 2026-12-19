@@ -1,0 +1,7 @@
+﻿===== 2026-12-18 report rate limit test (signed-in user) =====
+Endpoint: POST /api/items with a valid session cookie (invalid JSON {} so no records are created)
+Configured limit: 30 reports per 15 minutes per client IP
+First 30 requests: HTTP 400 (validation) count = 30
+31st request: HTTP 429 count = 1
+31st response body: {"errors":["Too many reports were submitted from this address. Please wait a few minutes and try again."]}
+31st response headers: RateLimit-Limit: 30; RateLimit-Remaining: 0; Retry-After: 900

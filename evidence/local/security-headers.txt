@@ -1,0 +1,26 @@
+﻿===== 2026-12-18 security headers & static media checks =====
+--- GET / response headers ---
+HTTP/1.1 200 OK
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+Cross-Origin-Opener-Policy: same-origin
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https: data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+--- GET /api/items/meta response headers ---
+HTTP/1.1 200 OK
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https: data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+RateLimit-Limit: 300
+RateLimit-Remaining: 296
+RateLimit-Reset: 1797615047
+--- login response Set-Cookie flags ---
+Set-Cookie: lf_session=<token>; Max-Age=604800; Path=/; Expires=Fri, 25 Dec 2026 17:15:47 GMT; HttpOnly; SameSite=Lax
+--- missing /media file (no SPA fallback) ---
+{"errors":["Not found."]}HTTP 404
+--- /media directory listing disabled ---
+HTTP 404
+--- encoded path traversal attempt under /media ---
+HTTP 403

@@ -1,0 +1,17 @@
+﻿===== 2026-12-18 frontend production build (final) =====
+
+> campus-lost-found-frontend@1.0.0 build
+> vite build
+
+vite v8.4.3 building client environment for production...
+transforming...
+ظ£ô 40 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.62 kB ظ¤é gzip:  0.36 kB
+dist/assets/logo-BiO31wb9.png   192.97 kB
+dist/assets/index-Bpgt2N2h.css  255.61 kB ظ¤é gzip: 36.33 kB
+dist/assets/index-DIXBwyvw.js   311.96 kB ظ¤é gzip: 93.39 kB
+
+ظ£ô built in 326ms
+
