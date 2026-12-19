@@ -177,6 +177,7 @@ There are four tables and the app creates them on startup from `backend/db/schem
 ```
 .
 ├── README.md
+├── START-AWS.cmd                 # Windows launcher: starts AWS, syncs HTTPS, prints both READY links
 ├── Dockerfile                    # multi stage build: React, then Express runtime as non root
 ├── compose.yaml                  # app, db and mcp on a private bridge network
 ├── .env.example                  # every setting with safe placeholders
@@ -197,8 +198,8 @@ There are four tables and the app creates them on startup from `backend/db/schem
 │   ├── index.html, vite.config.js, logo.png
 │   └── src/                      # pages, components, API client, styles
 ├── mcp-server/                   # remote MCP server with five tools
-├── extras/https/                 # Caddyfile and compose.https.yaml
-├── scripts/                      # AWS build scripts, tests, restore test and cleanup
+├── extras/https/                 # Caddyfile, compose.https.yaml and the EC2 boot HTTPS sync unit
+├── scripts/                      # AWS build scripts, tests, restore test, cleanup and start-aws.ps1
 ├── docs/
 │   ├── Technical_Report.pdf
 │   ├── architecture-aws.png
@@ -504,6 +505,8 @@ bash scripts/demo-start.sh
 
 The containers, Docker service, EBS mount and Caddy all come back on their own. The database and photos stay intact across the stop and start.
 
+On Windows you can also double-click `START-AWS.cmd` in the project root. It reads fresh Learner Lab credentials from your clipboard, starts the instance if it is stopped, opens SSH to your current public IP, updates the sslip.io hostname and Caddy certificate on EC2, waits for both health checks, prints the two READY lines and opens the site in your browser. The first run also installs a small systemd unit on EC2 called `cse363-https-sync.service`. After that, even if you start the instance from the AWS console, the unit refreshes the HTTPS hostname at boot on its own.
+
 ### 8. Verify the deployment
 
 ```bash
@@ -521,6 +524,7 @@ The table below lists the other scripts.
 | Script | What it does |
 |---|---|
 | `scripts/ec2-bootstrap.sh` | Installs Docker, Compose, Buildx, Git and AWS CLI v2 on EC2 |
+| `scripts/start-aws.ps1` | Windows launcher behind `START-AWS.cmd`: reads clipboard credentials, starts EC2, updates SSH and HTTPS, waits for both health checks and prints the READY links |
 | `scripts/restrict-ssh.sh` | Replaces the port 22 rule with your current public IP as `/32` |
 | `scripts/ec2-sync-https-address.sh` | Runs on EC2 to refresh `SITE_ADDRESS` and the Caddy certificate after an IP change |
 | `scripts/aws-ops-report.sh` | Prints a read only status report for the deployment |

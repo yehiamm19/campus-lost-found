@@ -1,0 +1,17 @@
+[Unit]
+Description=CSE363 sync HTTPS hostname with current public IP
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/home/ubuntu/campus-lost-found
+ExecStart=/usr/local/bin/cse363-https-sync
+RemainAfterExit=yes
+TimeoutStartSec=180
+
+[Install]
+WantedBy=multi-user.target
