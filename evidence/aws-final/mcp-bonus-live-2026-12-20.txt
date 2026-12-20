@@ -1,0 +1,118 @@
+================================================================
+CSE363 Bonus: live MCP + AI agent + Claude + OpenCode evidence
+Captured: 2026-12-20 (local, after EC2 restart; new public IP)
+Public host: https://98-92-97-80.sslip.io  (Learner Lab hostname rotates on stop/start)
+================================================================
+
+1) HTTPS endpoints and auth boundary
+-----------------------------------
+GET /api/health -> HTTP 200 {"status":"ok","database":"connected"}
+GET / -> HTTP 200 (app HTML)
+POST /mcp with no token -> HTTP 401 {"jsonrpc":"2.0","error":{"code":-32001,"message":"Unauthorized: missing or invalid bearer token."},"id":null}
+POST /mcp with invalid token -> HTTP 401 {"jsonrpc":"2.0","error":{"code":-32001,"message":"Unauthorized: missing or invalid bearer token."},"id":null}
+GET /api/internal/mcp/my-items from internet -> HTTP 403 (blocked by Caddy, expected 403)
+
+2) MCP protocol + security smoke test (scripts/mcp-smoke-test.mjs, alice + bob + read-only tokens)
+-----------------------------------------------------------------------------------------------
+PASS  missing token is rejected with 401 - HTTP 401
+PASS  invalid token is rejected with 401 - HTTP 401
+PASS  tools/list returns at least 3 tools - 5: search_items, get_item, list_my_items, create_item, update_item_status
+PASS  every tool has description + typed JSON schema
+PASS  has at least one read tool and one write tool
+PASS  search_items returns real app data - count=3
+PASS  create_item creates a report owned by token A user - id=11
+PASS  list_my_items contains the created report - owner=mcp.alice@campus.local
+PASS  update_item_status updates the owner's report - status=CLAIMED
+PASS  user B list_my_items does not include user A report - ownerB=mcp.bob@campus.local
+PASS  user B cannot update user A report (403 error) - {"error":"You can only update your own reports."}
+PASS  read-only token cannot create a report (403 error) - {"error":"This token is read-only and cannot create or update reports."}
+
+12/12 checks passed
+
+3) App AI agent live multi-step task (/api/agent/chat, Gemini + dynamic MCP tools/list)
+--------------------------------------------------------------------------------------
+== Live AI agent multi-step test (app /agent -> MCP server -> app API -> PostgreSQL) ==
+Base URL: https://98-92-97-80.sslip.io
+Time (UTC): 2026-12-20 00:07:15
+POST /api/auth/login -> 200 mcp.alice@campus.local role: user
+GET /api/health -> 200 {"status":"ok","database":"connected"}
+User message: Create a FOUND report for "Bonus live demo power bank 725236" in category Electronics, found at Main Library, contact phone 01012345678. Then list my items and update its status to CLAIMED.
+POST /api/agent/chat -> HTTP 200
+provider: gemini model: gemini-3.5-flash-lite note: None steps: 6
+  CALL create_item {"location": "Main Library", "title": "Bonus live demo power bank 725236", "contact_phone": "01012345678", "category": "Electronics", "description": "Bonus live demo power bank 725236 found at Main Library", "type": "FOUND"}
+  RESULT create_item ok=True {"created":true,"owner_email":"mcp.alice@campus.local","item":{"id":13,"title":"Bonus live demo power bank 725236","description":"Bonus live demo power bank 725236 found at Main Li
+  CALL list_my_items {}
+  RESULT list_my_items ok=True {"owner_email":"mcp.alice@campus.local","count":9,"items":[{"id":13,"title":"Bonus live demo power bank 725236","description":"Bonus live demo power bank 725236 found at Main Libra
+  CALL update_item_status {"status": "CLAIMED", "id": 13}
+  RESULT update_item_status ok=True {"updated":true,"owner_email":"mcp.alice@campus.local","item":{"id":13,"title":"Bonus live demo power bank 725236","description":"Bonus live demo power bank 725236 found at Main Li
+Tools called in order: create_item -> list_my_items -> update_item_status
+Answer: I have successfully completed your requests:  1. **Created Report**:     - **ID**: 13    - **Title**: Bonus live demo power bank 725236    - **Type**: FOUND    - **Category**: Electronics    - **Location**: Main Library    - **Status**: OPEN  2. **Listed Your Items**: Verified your reports list (showing 9 items total associated with your account).  3. **Updated Status**: Changed the report status for item #13 to **CLAIMED**.
+Chained tool calls: 3 (requirement: at least 2)
+Public API verify: id=13 status=CLAIMED owner=MCP Alice
+Browser screenshot of the visible tool trace: docs/screenshots/07-live-ai-agent-tool-calls.png
+(item id=12 create -> list -> RETURNED was also done earlier from the /agent page as mcp.alice)
+
+4) Claude custom connector (free account, 1 connector)
+--------------------------------------------------------
+Connector name: Campus Lost & Found
+URL: https://98-92-97-80.sslip.io/mcp
+Sign-in method: API key  ->  Send as: Authorization: Bearer
+(Claude UI note: to send the Authorization header, choose API key as the sign-in method.)
+Enabled in chat via Add files/connectors/plugins -> Connectors -> Campus Lost & Found (checked).
+Chat 'Campus lost and found item lookup' asked Claude to search FOUND items, pick the first one
+and fetch its full details. Claude called both MCP tools (search_items, then get_item) after the
+permission prompts were allowed, and replied:
+  The first FOUND report on the board is #12. Title: Bonus demo silver USB cable;
+  Location: Main Library; Contact phone: 01012345678; Category Electronics;
+  reported 2026-12-19; status RETURNED.
+MCP server log confirms: tool=search_items caller=mcp.alice@campus.local ... status=ok
+                         tool=get_item caller=mcp.alice@campus.local ... status=ok
+Screenshot: docs/screenshots/08-claude-custom-connector-live.png
+
+5) OpenCode 2.5.1 (instructor-approved alternative; Codex CLI is not installed on this machine)
+------------------------------------------------------------------------------------------------
+Config file (outside the repo, token never committed): C:\Temp\oc-mcp-test\opencode.json
+Command: opencode mcp add campus_lost_found --url https://98-92-97-80.sslip.io/mcp --header "Authorization=Bearer <alice readwrite token>"
+`opencode mcp list` output:
+  ✓ browse             connected
+  ✓ campus_lost_found  connected
+  ✓ geo                connected
+  ○ mem0               disabled
+  ○ openseo            disabled
+Codex snippet for the same server (when Codex is available):
+  [mcp_servers.campus_lost_found]
+  url = "https://98-92-97-80.sslip.io/mcp"   # update host after EC2 stop/start
+  bearer_token_env_var = "MY_PROJECT_MCP_TOKEN"
+
+6) Tools exposed (from live tools/list, saved in tools-list-2026-12-20.json)
+-----------------------------------------------------------------------------
+- search_items | readOnlyHint=True | required=[] | properties=['query', 'type', 'category', 'status', 'limit']
+- get_item | readOnlyHint=True | required=['id'] | properties=['id']
+- list_my_items | readOnlyHint=True | required=[] | properties=['status', 'limit']
+- create_item | readOnlyHint=False | required=['title', 'description', 'type', 'category', 'location', 'contact_phone'] | properties=['title', 'description', 'type', 'category', 'location', 'contact_phone', 'date_reported']
+- update_item_status | readOnlyHint=False | required=['id', 'status'] | properties=['id', 'status']
+
+7) MCP server logs (no tokens or secrets logged; saved in mcp-logs-2026-12-20.txt)
+----------------------------------------------------------------------------------
+ auth rejected: path=/mcp reason=invalid token
+mcp-1  | [mcp] tool=search_items caller=mcp.alice@campus.local role=user scope=readwrite status=ok
+mcp-1  | [mcp] tool=create_item caller=mcp.alice@campus.local role=user scope=readwrite status=ok
+mcp-1  | [mcp] tool=list_my_items caller=mcp.alice@campus.local role=user scope=readwrite status=ok
+mcp-1  | [mcp] tool=update_item_status caller=mcp.alice@campus.local role=user scope=readwrite status=ok
+mcp-1  | [mcp] tool=list_my_items caller=mcp.bob@campus.local role=user scope=readwrite status=ok
+mcp-1  | [mcp] tool=update_item_status caller=mcp.bob@campus.local role=user scope=readwrite status=error detail=You can only update your own reports.
+mcp-1  | [mcp] tool=create_item caller=mcp.alice@campus.local role=user scope=read status=error detail=This token is read-only and cannot create or update reports.
+mcp-1  | [mcp] tool=create_item caller=mcp.alice@campus.local role=user scope=readwrite status=ok
+mcp-1  | [mcp] tool=list_my_items caller=mcp.alice@campus.local role=user scope=readwrite status=ok
+mcp-1  | [mcp] tool=update_item_status caller=mcp.alice@campus.local role=user scope=readwrite status=ok
+mcp-1  | [mcp] auth rejected: path=/mcp reason=missing token
+mcp-1  | [mcp] auth rejected: path=/mcp reason=missing token
+mcp-1  | [mcp] tool=search_items caller=mcp.alice@campus.local role=user scope=readwrite status=ok
+mcp-1  | [mcp] tool=get_item caller=mcp.alice@campus.local role=user scope=readwrite status=ok
+mcp-1  | [mcp] tool=create_item caller=mcp.alice@campus.local role=user scope=readwrite status=ok
+mcp-1  | [mcp] tool=list_my_items caller=mcp.alice@campus.local role=user scope=readwrite status=ok
+mcp-1  | [mcp] tool=update_item_status caller=mcp.alice@campus.local role=user scope=readwrite status=ok
+
+Result: same remote MCP server over HTTPS :443 Streamable HTTP works from the in-app AI agent,
+Claude custom connector, and OpenCode 2.5.1. Missing/invalid tokens -> 401; read-only write -> error;
+Bob cannot update Alice's report; internal API blocked from internet (403). No tokens are stored in Git.

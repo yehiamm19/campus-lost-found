@@ -65,6 +65,8 @@ These are real captures of the running app.
 | ![Report an item form](docs/screenshots/03-report-item.png) | ![Admin accounts and reports](docs/screenshots/04-admin-console.png) |
 | **AI assistant** | **MCP architecture** |
 | ![AI assistant chat page](docs/screenshots/05-ai-assistant.png) | ![MCP and AI assistant architecture](docs/architecture-mcp.png) |
+| **Live AI agent tool calls** | **Claude custom connector** |
+| ![AI agent showing chained MCP tool calls](docs/screenshots/07-live-ai-agent-tool-calls.png) | ![Claude using the Campus Lost and Found connector](docs/screenshots/08-claude-custom-connector-live.png) |
 
 The AWS architecture diagram is in [`docs/architecture-aws.png`](docs/architecture-aws.png). The final report is [`docs/Technical_Report.pdf`](docs/Technical_Report.pdf).
 
@@ -571,13 +573,15 @@ All raw outputs are in [`evidence/aws-final/`](evidence/aws-final). The final re
 
 The MCP server lives in `mcp-server/src/server.js`. It is a Node 22 service using the official `@modelcontextprotocol/sdk` over Streamable HTTP at `/mcp`. Every request needs `Authorization: Bearer <token>`. Tokens map to real app accounts through `MCP_TOKENS` in the format `token:email:role:scope`, where scope is `readwrite` or `read`.
 
-| Tool | Type | Scope | What it does |
-|---|---|---|---|
-| `search_items` | read | read or readwrite | Search the public board by text, type, category, status and limit |
-| `get_item` | read | read or readwrite | Fetch one report with full details and photo metadata |
-| `list_my_items` | read, user scoped | read or readwrite | List only reports owned by the token user |
-| `create_item` | write | readwrite only | Create a LOST or FOUND report as the mapped user |
-| `update_item_status` | write | readwrite only | Update the status of your own report, or any report for admins |
+| Tool | Type | Scope | Input schema | What it does |
+|---|---|---|---|---|
+| `search_items` | read | read or readwrite | optional `query` (text, max 100), `type` (`LOST` or `FOUND`), `category` (one of the 8 app categories), `status`, `limit` (1 to 20, default 10) | Search the public board and return summary rows |
+| `get_item` | read | read or readwrite | required `id` (positive integer) | Fetch one report with full details, owner, phone and photo metadata |
+| `list_my_items` | read, user scoped | read or readwrite | optional `status`, `limit` (1 to 50, default 20) | List only reports owned by the token user |
+| `create_item` | write | readwrite only | required `title` (1 to 100), `description` (1 to 1000), `type`, `category`, `location` (1 to 120), `contact_phone` (7 to 30); optional `date_reported` (`YYYY-MM-DD`, default today) | Create a LOST or FOUND report as the mapped user |
+| `update_item_status` | write | readwrite only | required `id`, `status` (`OPEN`, `CLAIMED` or `RETURNED`) | Update the status of your own report, or any report for admins |
+
+The full live `tools/list` response with descriptions, typed JSON schemas and `readOnlyHint` annotations is saved in `evidence/aws-final/tools-list-2026-12-20.json`.
 
 How we secure it.
 
@@ -590,7 +594,7 @@ How we secure it.
 
 How to connect a client.
 
-**Claude custom connector.** Open Settings, then Connectors, then Add custom connector. Use `https://<host>/mcp` as the URL and add the header `Authorization: Bearer <token>`.
+**Claude custom connector.** Open Plugins (or Settings) and choose Add, then Add custom connector. Enter `https://<host>/mcp` as the Server URL and continue. Give it a name such as Campus Lost & Found. For Sign-in method choose **API key** and paste a readwrite token from `MCP_TOKENS`; the Send as setting shows `Authorization: Bearer`, so Claude sends the standard bearer header on every request (the connector form blocks `Authorization` under extra headers and tells you to use API key for that). Click Add. Then in a chat open Add files, connectors and more, go to Plugins, open Connectors, tick Campus Lost & Found, and ask a question that uses the tools. The first tool call asks for permission; choose Allow once or Always allow. A free Claude account can hold one custom connector. The `<host>` part changes after every EC2 stop and start, so update the connector URL to the new `https://<ip-dashed>.sslip.io/mcp` host printed by `scripts/demo-start.sh` or `START-AWS.cmd`.
 
 **Codex.** Add this to `~/.codex/config.toml`.
 
@@ -616,6 +620,16 @@ opencode mcp list
 > Create a FOUND report for "Blue backpack" in category Bags & Wallets, found at Main Library, contact phone 01012345678. Then list my items and update its status to RETURNED.
 
 The page shows each tool call and its result. The backend uses Google Gemini native function calling with `GEMINI_MODEL=gemini-3.5-flash-lite` and falls back to `gemini-flash-latest` on a 404. It keeps the last 12 messages of history, retries twice on 429 or 503 or timeout, and then uses a local planner over the same live tools. That way a task can still finish when the free tier quota runs out. The assistant is typed chat only because we removed voice input to keep the page simple. `GEMINI_API_KEY` stays in the server `.env` and never reaches the browser, logs or Git.
+
+**Live verification on 20 December 2026.** After the EC2 instance was restarted with a new public IP, the HTTPS host was refreshed and the same server passed all checks over `https://98-92-97-80.sslip.io/mcp`:
+
+- `scripts/mcp-smoke-test.mjs`: 12/12 checks (missing and invalid token return 401, 5 typed tools, read and write chain, per-user isolation, read-only token rejection).
+- App AI agent: a single prompt created item 13, listed the user's items, and updated the status to CLAIMED through three chained tool calls (`create_item`, `list_my_items`, `update_item_status`).
+- Claude custom connector: enabled in chat and used `search_items` then `get_item` to answer a real question about item 12, including its title, location and phone.
+- OpenCode 2.5.1: `opencode mcp list` reports `campus_lost_found` connected to the same URL.
+- `GET /api/internal/mcp/my-items` from the internet returns 403; the MCP server logs show tool calls and auth rejections without tokens.
+
+The full transcript is in `evidence/aws-final/mcp-bonus-live-2026-12-20.txt` with screenshots `07-live-ai-agent-tool-calls.png` and `08-claude-custom-connector-live.png`.
 
 ---
 
@@ -677,7 +691,7 @@ Everything in `evidence/` is real output from the project, not hand written samp
 | File or folder | What it contains |
 |---|---|
 | `evidence/local/` | Unit and shell test outputs, Docker build and start, security headers, rate limits, persistence after `down` and `up`, failure drills and the secrets scan |
-| `evidence/aws-final/` | The final EC2 run: `aws-check.txt`, `aws-network-check.txt`, `aws-ops-report.txt`, `ebs-mount-ec2.txt`, `snapshot-restore-aws.txt`, `stop-start-ec2.txt`, `ec2-runtime-persistence.txt`, `iam-denied-test.txt`, `sg-ssh-restrict.txt`, `smoke-test-aws.txt`, `photo-test-aws.txt`, `failure-drills-aws.txt`, `https-live.txt`, `mcp-live.txt`, `gemini-live.txt`, `no-voice-live.txt` and `cleanup-preview.txt` |
+| `evidence/aws-final/` | The final EC2 run: `aws-check.txt`, `aws-network-check.txt`, `aws-ops-report.txt`, `ebs-mount-ec2.txt`, `snapshot-restore-aws.txt`, `stop-start-ec2.txt`, `ec2-runtime-persistence.txt`, `iam-denied-test.txt`, `sg-ssh-restrict.txt`, `smoke-test-aws.txt`, `photo-test-aws.txt`, `failure-drills-aws.txt`, `https-live.txt`, `mcp-live.txt`, `gemini-live.txt`, `no-voice-live.txt`, `cleanup-preview.txt`, plus the fresh 20 December bonus evidence: `mcp-bonus-live-2026-12-20.txt`, `agent-live-2026-12-20.txt`, `tools-list-2026-12-20.json`, `mcp-logs-2026-12-20.txt` |
 | `evidence/aws/` and `evidence/aws-c/` | Earlier deployment and checkpoint runs kept for history |
 | `evidence/image-comparison.txt` | Single stage and multi stage Docker image size comparison |
 | `evidence/local-clean-deploy.txt` | A clean local rebuild from scratch |
