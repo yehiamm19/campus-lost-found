@@ -1,0 +1,19 @@
+== OpenCode 2.5.1 invokes the live Campus Lost & Found MCP tool ==
+Date: 2026-12-20 (local)
+Working folder: C:\Temp\oc-mcp-test (config outside the repo; bearer token stays in opencode.json, not committed)
+MCP URL: https://98-92-97-80.sslip.io/mcp
+Command: opencode run --model opencode-go/deepseek-v4.1-flash --auto --archived "Use the campus_lost_found MCP tool search_items to find the item titled 'Bonus demo silver USB cable'. Reply with the item id, title and status only."
+
+---- output (ANSI colour codes removed) ----
+> build · deepseek-v4.1-flash
+⚙ execute {"code":"return search({query:\"search_items\", namespace:\"campus_lost_found\"})"}
+→ Skill "PEGU"
+> build · deepseek-v4.1-flash
+⚙ execute {"code":"return await tools.campus_lost_found.search_items({query:\"Bonus demo silver USB cable\", limit:20})"}
+> build · deepseek-v4.1-flash
+PEGU
+id: 12
+title: Bonus demo silver USB cable
+status: RETURNED
+
+Result: OpenCode connected to the same remote MCP server as the app AI agent and Claude, called tools.campus_lost_found.search_items live over HTTPS, and returned item 12 (Bonus demo silver USB cable, status RETURNED).

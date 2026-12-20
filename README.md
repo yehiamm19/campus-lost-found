@@ -626,10 +626,27 @@ The page shows each tool call and its result. The backend uses Google Gemini nat
 - `scripts/mcp-smoke-test.mjs`: 12/12 checks (missing and invalid token return 401, 5 typed tools, read and write chain, per-user isolation, read-only token rejection).
 - App AI agent: a single prompt created item 13, listed the user's items, and updated the status to CLAIMED through three chained tool calls (`create_item`, `list_my_items`, `update_item_status`).
 - Claude custom connector: enabled in chat and used `search_items` then `get_item` to answer a real question about item 12, including its title, location and phone.
-- OpenCode 2.5.1: `opencode mcp list` reports `campus_lost_found` connected to the same URL.
+- OpenCode 2.5.1: `opencode mcp list` reports `campus_lost_found` connected to the same URL, and `opencode run` called `tools.campus_lost_found.search_items` live and returned item 12 (title, status RETURNED).
 - `GET /api/internal/mcp/my-items` from the internet returns 403; the MCP server logs show tool calls and auth rejections without tokens.
 
-The full transcript is in `evidence/aws-final/mcp-bonus-live-2026-12-20.txt` with screenshots `07-live-ai-agent-tool-calls.png` and `08-claude-custom-connector-live.png`.
+The full transcript is in `evidence/aws-final/mcp-bonus-live-2026-12-20.txt` and `evidence/aws-final/opencode-live-2026-12-20.txt` with screenshots `07-live-ai-agent-tool-calls.png` and `08-claude-custom-connector-live.png`.
+
+### Bonus demo video checklist
+
+The bonus brief asks the demo video to show four things with tokens hidden. A short run of show:
+
+1. **App AI agent multi-step task.** Sign in at `/agent` as a user mapped in `MCP_TOKENS` (for example `mcp.alice@campus.local`), send the create, list, update prompt, and let the page show the three tool calls and the final answer.
+2. **Claude custom connector.** Show the connector enabled in Add files, connectors and more, then ask Claude to search the board and fetch the first report. Do not open the connector settings while the API key field is on screen.
+3. **Codex or OpenCode.** Show `opencode mcp list` with `campus_lost_found connected` and run a prompt that calls `search_items` (or show the Codex `/mcp` output if Codex is installed). OpenCode 2.5.1 was used here as the approved alternative because Codex is not installed.
+4. **Rejected request.** Run a POST to `/mcp` with no token and show the HTTP 401 response. On PowerShell, save the JSON body in a file first because inline quotes get mangled:
+
+```powershell
+'{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | Set-Content -Encoding ASCII mcp-request.json
+curl.exe -i -X POST https://<host>/mcp -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" --data-binary "@mcp-request.json"
+# HTTP/1.1 401 Unauthorized, WWW-Authenticate: Bearer, JSON error -32001
+```
+
+Remember to hide `.env`, `opencode.json`, connector keys and Bearer tokens while recording, and use the new hostname printed by `START-AWS.cmd` or `scripts/demo-start.sh` after any EC2 stop and start.
 
 ---
 
@@ -691,7 +708,7 @@ Everything in `evidence/` is real output from the project, not hand written samp
 | File or folder | What it contains |
 |---|---|
 | `evidence/local/` | Unit and shell test outputs, Docker build and start, security headers, rate limits, persistence after `down` and `up`, failure drills and the secrets scan |
-| `evidence/aws-final/` | The final EC2 run: `aws-check.txt`, `aws-network-check.txt`, `aws-ops-report.txt`, `ebs-mount-ec2.txt`, `snapshot-restore-aws.txt`, `stop-start-ec2.txt`, `ec2-runtime-persistence.txt`, `iam-denied-test.txt`, `sg-ssh-restrict.txt`, `smoke-test-aws.txt`, `photo-test-aws.txt`, `failure-drills-aws.txt`, `https-live.txt`, `mcp-live.txt`, `gemini-live.txt`, `no-voice-live.txt`, `cleanup-preview.txt`, plus the fresh 20 December bonus evidence: `mcp-bonus-live-2026-12-20.txt`, `agent-live-2026-12-20.txt`, `tools-list-2026-12-20.json`, `mcp-logs-2026-12-20.txt` |
+| `evidence/aws-final/` | The final EC2 run: `aws-check.txt`, `aws-network-check.txt`, `aws-ops-report.txt`, `ebs-mount-ec2.txt`, `snapshot-restore-aws.txt`, `stop-start-ec2.txt`, `ec2-runtime-persistence.txt`, `iam-denied-test.txt`, `sg-ssh-restrict.txt`, `smoke-test-aws.txt`, `photo-test-aws.txt`, `failure-drills-aws.txt`, `https-live.txt`, `mcp-live.txt`, `gemini-live.txt`, `no-voice-live.txt`, `cleanup-preview.txt`, plus the fresh 20 December bonus evidence: `mcp-bonus-live-2026-12-20.txt`, `agent-live-2026-12-20.txt`, `opencode-live-2026-12-20.txt`, `tools-list-2026-12-20.json`, `mcp-logs-2026-12-20.txt` |
 | `evidence/aws/` and `evidence/aws-c/` | Earlier deployment and checkpoint runs kept for history |
 | `evidence/image-comparison.txt` | Single stage and multi stage Docker image size comparison |
 | `evidence/local-clean-deploy.txt` | A clean local rebuild from scratch |
